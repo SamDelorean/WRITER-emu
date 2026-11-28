@@ -105,12 +105,17 @@ private:
 	int m_z180_txa1 = 1;
 	int m_pic_force_wake_reads = 0;
 	bool m_pic_rb2_idle_high = true;
-	// WRITER_TEST_PIC_RB3_HOLD=1: force RB3 (keyboard-wake) high for the
-	// entire run, as a coarse first test of the hypothesis in
-	// docs/NEW_BLOCKER_PERIODIC_PIC_RESET_20261128.md (the ~34.4s periodic
-	// reset found after the Hallazgo 7 fix may be the firmware's normal
-	// idle loop waiting for a keypress at the memory-warning screen).
+	// WRITER_TEST_PIC_RB3_HOLD=1: force RB3 (keyboard-wake) high, as a test
+	// of the hypothesis in docs/NEW_BLOCKER_PERIODIC_PIC_RESET_20261128.md
+	// (the ~34.4s periodic reset found after the Hallazgo 7 fix may be the
+	// firmware's normal idle loop waiting for a keypress at the
+	// memory-warning screen). First attempt held RB3 high from t=0 and was
+	// confounded by the PIC's initial RB2/RB3 dispatch branch (0x083-0x099)
+	// also reacting to it. This second attempt only asserts RB3 AFTER the
+	// first real LCD text write (m_seen_lcd_rs1_write below) is observed,
+	// to isolate "key pressed once the warning screen is already showing".
 	bool m_test_pic_rb3_hold = false;
+	bool m_seen_lcd_rs1_write = false;
 	bool m_test_master_reset_keys = false;
 	int m_test_master_reset_scan_reads = 0;
 	bool m_test_bypass_password_to_reset = false;
@@ -416,7 +421,8 @@ uint8_t writer_state::pic_portb_r()
 	if (m_pic_rb2_idle_high) data |= 0x04;
 	const bool force_wake = (m_pic_force_wake_reads > 0);
 	if (force_wake) --m_pic_force_wake_reads;
-	if (force_wake || m_test_pic_rb3_hold || any_key_pressed()) data |= 0x08;
+	const bool rb3_hold_active = m_test_pic_rb3_hold && m_seen_lcd_rs1_write;
+	if (force_wake || rb3_hold_active || any_key_pressed()) data |= 0x08;
 	if (m_z180_txa1) data |= 0x80;
 	if (std::getenv("WRITER_TRACE_PIC_PORTB") && (m_piccpu->pc() >= 0x0af && m_piccpu->pc() <= 0x0b1))
 		logerror("PIC PORTB READ pc=%03X data=%02X RB7_TXA1=%d time=%.6f\n", m_piccpu->pc(), data, BIT(data, 7), machine().time().as_double());
@@ -478,6 +484,12 @@ void writer_state::lcd_w(offs_t offset, uint8_t data)
 	bool rs = BIT(offset, 0);
 	logerror("LCDWR ctrl=%u rs=%u data=%02X ('%c') PC=%04X\n", ctrl, rs, data,
 		(data >= 0x20 && data < 0x7f) ? data : '.', m_maincpu->pc());
+	if (rs && !m_seen_lcd_rs1_write) {
+		m_seen_lcd_rs1_write = true;
+		if (m_test_pic_rb3_hold)
+			logerror("TEST: first real LCD text write seen at t=%.6fs; PIC RB3 (keyboard-wake) now held high\n",
+				machine().time().as_double());
+	}
 	m_lcdc[ctrl]->write(rs, data);
 }
 

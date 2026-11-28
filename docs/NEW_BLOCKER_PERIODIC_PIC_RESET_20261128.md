@@ -131,6 +131,50 @@ el código, no un hecho verificado.
    seguro NO es la causa directa de este ciclo. Se deja aquí documentado
    para no tener que redescartarlo en el futuro.
 
+## 3.1. Primera prueba (2026-11-28, misma sesión): `WRITER_TEST_PIC_RB3_HOLD`
+
+Se añadió un hook de prueba opt-in (`WRITER_TEST_PIC_RB3_HOLD=1`, commit
+`b825172`) que fuerza RB3 (keyboard-wake) alto durante **toda** la corrida,
+como primera prueba gruesa de la hipótesis. Resultado en VONTAR, 90s
+emulados, mismas trazas:
+
+- El primer reset sigue ocurriendo exactamente igual, en t=34.990112s
+  (idéntico al run sin el hook) -- confirma que RB3 **no** afecta la
+  duración de la segunda espera (`0xBC–0xD5`), consistente con el análisis
+  de código (esa espera no consulta RB3).
+- Pero después de ese reset, **toda actividad del PIC se detiene por
+  completo**: cero pulsos de `/INT1`, cero `T0CKI`, cero escrituras a
+  PORTB, durante el resto de los 89s reales de la corrida (el emulador
+  reporta que sí siguió corriendo a 1206% de velocidad -- no es un cuelgue
+  del proceso, es silencio real de E/S). El log se corta en
+  t=35.021362s, línea 8710.
+- `FINAL PC=11EA` -- **distinto** del `0x0E27` de todas las corridas
+  anteriores (con o sin el parche del Hallazgo 7, con o sin este hook).
+  El Z180 llegó a una dirección nueva, no vista antes.
+- Solo **120** escrituras `rs=1` en total (un solo dibujado de pantalla,
+  no tres como en la corrida base de 90s sin el hook).
+
+**Interpretación, con una advertencia importante:** el cambio de
+comportamiento (PC nuevo, silencio total) confirma que RB3 sí influye en
+el firmware -- pero esta prueba **no aísla bien la hipótesis original**,
+porque mantuvimos RB3 alto desde `t=0`, no solo durante la espera en la
+pantalla de advertencia. La Sección 2 del análisis del PIC ya documenta
+que el despacho principal (`0x083–0x099`) también consulta RB2/RB3 **al
+principio de cada pasada** para elegir rama -- con RB3 siempre en 1 desde
+el arranque, el PIC recorre un camino de código distinto durante **toda**
+la corrida, no solo en la cola posterior al reset (`0xDD–0xE2`). No se
+puede distinguir todavía si el PC nuevo y el silencio se deben a progreso
+real (bueno) o a que el PIC quedó atrapado en una rama de código nunca
+antes ejercida y no modelada con fidelidad (desconocido). Archivo completo:
+`verified_hallazgo7_20261128/error_90s_rb3hold.log` en VONTAR.
+
+**Próxima prueba recomendada (más limpia):** retrasar la activación de
+`m_test_pic_rb3_hold` hasta después del primer dibujado de pantalla (por
+ejemplo, activarlo solo tras detectar la primera escritura `rs=1`, o tras
+el primer `RESET CLEAR`), para simular una tecla presionada *solo* durante
+la espera en la pantalla de advertencia, sin alterar el despacho inicial
+del PIC. Esto aislaría correctamente la hipótesis original.
+
 ## 4. Lo que NO cambia
 
 - El Hallazgo 7 (parche en `z180asci.cpp`) sigue siendo correcto y sigue

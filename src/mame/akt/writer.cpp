@@ -105,6 +105,12 @@ private:
 	int m_z180_txa1 = 1;
 	int m_pic_force_wake_reads = 0;
 	bool m_pic_rb2_idle_high = true;
+	// WRITER_TEST_PIC_RB3_HOLD=1: force RB3 (keyboard-wake) high for the
+	// entire run, as a coarse first test of the hypothesis in
+	// docs/NEW_BLOCKER_PERIODIC_PIC_RESET_20261128.md (the ~34.4s periodic
+	// reset found after the Hallazgo 7 fix may be the firmware's normal
+	// idle loop waiting for a keypress at the memory-warning screen).
+	bool m_test_pic_rb3_hold = false;
 	bool m_test_master_reset_keys = false;
 	int m_test_master_reset_scan_reads = 0;
 	bool m_test_bypass_password_to_reset = false;
@@ -410,7 +416,7 @@ uint8_t writer_state::pic_portb_r()
 	if (m_pic_rb2_idle_high) data |= 0x04;
 	const bool force_wake = (m_pic_force_wake_reads > 0);
 	if (force_wake) --m_pic_force_wake_reads;
-	if (force_wake || any_key_pressed()) data |= 0x08;
+	if (force_wake || m_test_pic_rb3_hold || any_key_pressed()) data |= 0x08;
 	if (m_z180_txa1) data |= 0x80;
 	if (std::getenv("WRITER_TRACE_PIC_PORTB") && (m_piccpu->pc() >= 0x0af && m_piccpu->pc() <= 0x0b1))
 		logerror("PIC PORTB READ pc=%03X data=%02X RB7_TXA1=%d time=%.6f\n", m_piccpu->pc(), data, BIT(data, 7), machine().time().as_double());
@@ -723,6 +729,11 @@ void writer_state::machine_start()
 	if (char const *force = std::getenv("WRITER_TEST_PIC_WAKE")) {
 		if (force[0] == '1') m_pic_force_wake_reads = 64;
 	}
+	if (char const *rb3hold = std::getenv("WRITER_TEST_PIC_RB3_HOLD")) {
+		m_test_pic_rb3_hold = (rb3hold[0] == '1');
+	}
+	if (m_test_pic_rb3_hold)
+		logerror("TEST: PIC RB3 (keyboard-wake) held high for the entire run\n");
 	if (char const *noreset = std::getenv("WRITER_TEST_DISABLE_PIC_RESET")) {
 		m_test_disable_pic_reset = (noreset[0] == '1');
 	}

@@ -193,3 +193,30 @@ del PIC. Esto aislaría correctamente la hipótesis original.
 La prueba dirigida está documentada en `docs/W01_KEYBOARD_WAKE_AND_FIFO_TEST_20261128.md`. Dos corridas independientes (A en R3C6 y código especial 0x0D en R2C4), inyectadas en frame 1760 / 35.2 s, muestran la misma secuencia: el PIC libera el reset periódico a 35.134644 s; RB3 refleja la tecla; se observa un segundo pulso PIC→Z180 /RESET a 35.666138 s; la FIFO del Z180 pasa de D0AD=00 a 01 y luego vuelve a 00; a 40 s el Z180 está otra vez en SLP (PC=0E27). La relación causal exacta entre tecla y segundo pulso requiere instrumentación adicional.
 
 **Conclusión revisada:** no queda respaldada la hipótesis de que el ciclo de ~34.4 s sea simplemente una pantalla que espera una tecla para continuar. El camino de detección RB3 y la recepción/consumo de eventos de teclado sí funcionan; la advertencia de memoria permanece y el firmware vuelve a SLP. El siguiente bloqueo prioritario sigue siendo el mapa/contenido SRAM y la búsqueda del descriptor SHELL, no la matriz de teclado.
+
+## 5.1. Nota de reconciliación (misma sesión interactiva, tras W-01)
+
+Esta sección se escribió en paralelo por una ejecución automática horaria de
+la tarea programada mientras esta sesión interactiva trabajaba en la Sección
+3.1 (el hook `WRITER_TEST_PIC_RB3_HOLD`, commits `b825172`/`5e486c3`). Ambas
+líneas de trabajo investigaban la misma hipótesis por caminos distintos:
+esta sesión iba a refinar el hook (retrasar la activación hasta después del
+primer dibujado de pantalla, para aislar correctamente la variable), pero
+W-01 ya respondió la pregunta de forma más limpia y directa, inyectando
+teclas reales vía el sistema de entrada de MAME en vez de forzar RB3 por
+variable de entorno -- y con mejor resultado: confirma que el camino
+PIC-RB3-FIFO funciona de extremo a extremo, pero que **la tecla no resuelve
+la advertencia de memoria ni hace avanzar el arranque**.
+
+**Esto hace innecesaria la prueba "retrasada" planeada al final de la
+Sección 3.1** -- W-01 ya la responde con un método superior (tecla real,
+no una señal forzada). El hook `WRITER_TEST_PIC_RB3_HOLD` se deja en el
+código (es inofensivo, opt-in, documentado) por si resulta útil para otra
+prueba futura, pero no se seguirá puliendo con este objetivo.
+
+**Prioridad revisada, siguiendo la recomendación de W-01:** dejar de
+investigar la matriz de teclado para este bloqueo. El siguiente paso es el
+mapa/contenido de la SRAM de 256 KiB (U16/U17) y por qué el escaneo de
+bloques no crea el descriptor `SHELL` en `D0DF` -- ver
+`docs/W01_KEYBOARD_WAKE_AND_FIFO_TEST_20261128.md` para el detalle completo
+y la evidencia (logs con SHA256 en VONTAR, directorio `diag/w01_*`).

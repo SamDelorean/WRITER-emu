@@ -186,3 +186,10 @@ del PIC. Esto aislaría correctamente la hipótesis original.
 - No se modificó ningún archivo de código en esta intervención; solo
   análisis de logs ya generados y lectura del disassembly del PIC
   (ya existente en VONTAR, sin re-dumpear nada).
+
+
+## 5. Resultado de W-01: teclado y FIFO (2026-11-28)
+
+La prueba dirigida está documentada en `docs/W01_KEYBOARD_WAKE_AND_FIFO_TEST_20261128.md`. Dos corridas independientes (A en R3C6 y código especial 0x0D en R2C4), inyectadas en frame 1760 / 35.2 s, muestran la misma secuencia: el PIC libera el reset periódico a 35.134644 s; RB3 refleja la tecla; se observa un segundo pulso PIC→Z180 /RESET a 35.666138 s; la FIFO del Z180 pasa de D0AD=00 a 01 y luego vuelve a 00; a 40 s el Z180 está otra vez en SLP (PC=0E27). La relación causal exacta entre tecla y segundo pulso requiere instrumentación adicional.
+
+**Conclusión revisada:** no queda respaldada la hipótesis de que el ciclo de ~34.4 s sea simplemente una pantalla que espera una tecla para continuar. El camino de detección RB3 y la recepción/consumo de eventos de teclado sí funcionan; la advertencia de memoria permanece y el firmware vuelve a SLP. El siguiente bloqueo prioritario sigue siendo el mapa/contenido SRAM y la búsqueda del descriptor SHELL, no la matriz de teclado.

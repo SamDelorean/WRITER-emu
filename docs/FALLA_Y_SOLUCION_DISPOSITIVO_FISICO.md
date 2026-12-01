@@ -1,0 +1,23 @@
+# Falla y solución para el dispositivo físico (registro independiente)
+
+## Falla
+Tras Master Reset (ESC + Z) e ingreso de la contraseña ACE135, el equipo muestra SYSTEM INIT y luego
+"Aborting App - Fatal Error / Missing Application BIOS, 0x203B".
+
+## Causa
+El firmware busca los 20 bloques de aplicación (firma 3C5A) en la dirección física 40000 (puntero E400).
+En el archivo de ROM están en C0000-E0800, inalcanzables con un mapa plano porque C0000+ es SRAM.
+
+## Solución (verificada en emulación)
+`WRITER_REAL_MEMMAP=1 WRITER_ROM_A19_XOR_A18=1`: A19 de la ROM = A19 XOR A18
+(física 40000-7FFFF -> archivo C0000-FFFFF). Resultado: SYSTEM INIT, "Welcome to the Writer", F1-F8,
+Quickwrite y el editor con cursor y entrada de texto.
+
+## Pendiente en hardware
+Medir U5 pin 13 contra ROM pin 31 (A18) y contra GND, y U5 pin 12. Si el U5 no realiza el XOR, la
+causa podría estar en el volcado o en un banco por latch/puerto (ver BLOCKER_MISSING_APPLICATION_BIOS_STATE_20261201.md).
+
+## Capturas
+Drive, carpeta writerdiag: `story_falla_sin_xor_20261201_085223_collage.png` y
+`story_exito_con_xor_20261201_085223_collage.png` (más un PNG por pantalla en la subcarpeta story_*).
+Nota: en esta ruta de arranque (chord inyectado) no aparece el aviso "Data may be corrupted! Please download or backup data...".

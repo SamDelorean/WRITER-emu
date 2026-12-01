@@ -32,3 +32,11 @@ Confianza: alta en el flujo y el guardado de los 3 campos; media en el formato e
 Los nombres de carpeta/alumno/profesor siguen en User DB (FFE40) sin cambio en ambos casos.
 
 Sin probar: salir del editor y reabrir el archivo desde el menu de la carpeta, borrar, password, capacidad maxima.
+
+## Quinta ronda: guardar archivo y salir (qw9 D1/D2)
+
+Las teclas R2C8 (A7) y R7C7 (F8) dan el mismo resultado desde el editor: pantalla "Powering Down..." y luego la lista de carpetas: `F1 hi`, `F2..F6 Available`, `F7`... (las ocupadas muestran el nombre de la carpeta; las libres, "Available").
+
+SRAM tras guardar: bloque 3C5A en FF800 con len 0x42 = 0x40 de cabecera + 2 caracteres. Cabecera: app "EDITOR", nombre del archivo ("a"), texto "hi" en +0x40. Confirma la regla "len = 0x40 + caracteres" para un archivo con nombre dentro de carpeta. El registro de carpeta sigue en User DB (FFE40). No hay referencia visible archivo->carpeta mas alla de la posicion: pendiente comprobar con 2 archivos o 2 carpetas.
+
+Siguiente: reabrir F1 (menu de la carpeta con archivo), borrar, password.

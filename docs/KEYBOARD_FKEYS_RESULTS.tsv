@@ -23,3 +23,6 @@ CB	R4C4	sin cambio	no	no
 CD	R4C2	sin cambio	no	no
 CF	R4C0	sin cambio	no	no
 E7	R6C8	sin cambio	no	no
+9F,CA,A,A,ENTER	Quickwrite	Edit Quickwrite File / Select F1 to F8 -> F1 abre editor de texto en blanco con cursor; "aa" se teclea; ENTER baja a nueva linea	si	si
+CA,A,A,ENTER	F1 carpeta	[aa_ ; ENTER confirma nombre de carpeta y pide "Enter Student Name" con cursor [_	si	si
+D5,A,A,ENTER	F3 carpeta (2 corridas, frame 600 y 1200, identicas)	Folder + glifos extranos (katakana) ; ENTER igual pide "Enter Student Name": comportamiento determinista, el nombre almacenado del slot 3 en la imagen SRAM contiene bytes no ASCII (dato, no fallo del teclado)	si	si

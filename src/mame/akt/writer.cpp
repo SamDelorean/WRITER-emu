@@ -333,7 +333,18 @@ void writer_state::map_program(address_map &map)
 		// The ROM image above BFFFF is not reachable by the CPU.
 		// Cold SRAM starts zeroed (invalid signature -> MEMORY ERROR /
 		// Master Reset path). RA3 -> CS2 gating is NOT modeled.
-		map(0x00000, 0xbffff).rom().region("maincpu", 0);
+		if (std::getenv("WRITER_ROM_A19_XOR_A18") && std::getenv("WRITER_ROM_A19_XOR_A18")[0] == '1')
+		{
+			// EXPERIMENT (hypothesis, not measured): ROM A19 = Z180 A19 XOR A18.
+			// The firmware's block scanner (ROM 0x2206) starts at physical
+			// 0x40000 and the 3C5A application blocks sit at ROM-file offset
+			// C0000 (same chain stride), i.e. 0x80000 apart.
+			map(0x00000, 0x3ffff).rom().region("maincpu", 0x00000);
+			map(0x40000, 0x7ffff).rom().region("maincpu", 0xc0000);
+			map(0x80000, 0xbffff).rom().region("maincpu", 0x80000);
+		}
+		else
+			map(0x00000, 0xbffff).rom().region("maincpu", 0);
 		map(0xc0000, 0xfffff).bankrw(m_rambank);
 	}
 	else

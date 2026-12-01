@@ -38,6 +38,10 @@
     is invalid. A real SRAM image or the documented master-reset procedure
     is needed to reach a normal initialized editor state.
 
+    Added 2026-11-30: opt-in WRITER_REAL_MEMMAP=1 selects the measured
+    memory map (ROM 00000-BFFFF read-only, 256 KiB SRAM C0000-FFFFF, cold
+    start). Default behavior (flat 1 MiB shadow) is unchanged.
+
     Remaining fidelity gaps include PIC RA3 -> SRAM CS2 (bus gating, not
     yet modeled beyond trace logging), RB4/RB5/RB6, the exact RB3 keyboard
     column, J1 (RB2) exact pin -- deferred, to be measured together with
@@ -75,6 +79,7 @@ public:
 		, m_lcdc(*this, "ks0066_%u", 0U)
 		, m_rom(*this, "maincpu")
 		, m_mainbank(*this, "mainbank")
+		, m_rambank(*this, "rambank")
 		, m_kb(*this, "ROW%u", 0U)
 	{ }
 
@@ -89,7 +94,8 @@ private:
 	required_device_array<ks0066_device, 2> m_lcdc;
 	std::unique_ptr<bitmap_ind16> m_tmp_bitmap;
 	required_region_ptr<uint8_t> m_rom;
-	required_memory_bank m_mainbank;
+	optional_memory_bank m_mainbank; // legacy flat 1 MiB shadow (default)
+	optional_memory_bank m_rambank;  // C0000-FFFFF SRAM (WRITER_REAL_MEMMAP=1)
 	required_ioport_array<8> m_kb;
 	std::unique_ptr<uint8_t[]> m_mem;
 	uint8_t m_kb_strobe = 0;
@@ -294,6 +300,12 @@ private:
 };
 
 
+static bool real_memmap_enabled()
+{
+	char const *v = std::getenv("WRITER_REAL_MEMMAP");
+	return v && v[0] == '1';
+}
+
 void writer_state::map_program(address_map &map)
 {
 	// Native banked RAM/ROM shadow (same fast-path technique as AS2K's
@@ -309,7 +321,23 @@ void writer_state::map_program(address_map &map)
 	// documented in Drive); ongoing inspection now uses the WRITER_MEM_DUMP_FILE
 	// one-shot snapshot and WRITER_UI_FRAME_FILE periodic frame dump instead,
 	// neither of which costs anything on the hot path.
-	map(0x00000, 0xfffff).bankrw(m_mainbank);
+	if (real_memmap_enabled())
+	{
+		// WRITER_REAL_MEMMAP=1: memory map derived from continuity
+		// measurements (U21_74139_PIN_MAP r2, U20 map) and confirmed
+		// compatible with the firmware (boot code at 23EC copies ROM
+		// 0000-2FFF to C0000 with LDIR, then maps logical 0000-FFFF to
+		// physical C0000 and runs from RAM):
+		//   00000-BFFFF  ROM (U18, read-only)
+		//   C0000-FFFFF  256 KiB SRAM (U17 C0000-DFFFF, U16 E0000-FFFFF)
+		// The ROM image above BFFFF is not reachable by the CPU.
+		// Cold SRAM starts zeroed (invalid signature -> MEMORY ERROR /
+		// Master Reset path). RA3 -> CS2 gating is NOT modeled.
+		map(0x00000, 0xbffff).rom().region("maincpu", 0);
+		map(0xc0000, 0xfffff).bankrw(m_rambank);
+	}
+	else
+		map(0x00000, 0xfffff).bankrw(m_mainbank);
 }
 
 // Real U19 (74HC138) port decoder, closed by multimeter continuity plus the
@@ -736,7 +764,13 @@ void writer_state::machine_start()
 {
 	m_tmp_bitmap = std::make_unique<bitmap_ind16>(6 * 40, 9 * 4);
 	m_mem = std::make_unique<uint8_t[]>(0x100000);
-	m_mainbank->set_base(&m_mem[0]);
+	if (real_memmap_enabled())
+	{
+		m_rambank->set_base(&m_mem[0xc0000]);
+		logerror("WRITER_REAL_MEMMAP=1: ROM 00000-BFFFF, SRAM C0000-FFFFF (cold, zeroed); RA3/CS2 gating not modeled\n");
+	}
+	else
+		m_mainbank->set_base(&m_mem[0]);
 	m_maincpu->rxa1_w(1); // UART idle state
 	if (char const *force = std::getenv("WRITER_TEST_PIC_WAKE")) {
 		if (force[0] == '1') m_pic_force_wake_reads = 64;
@@ -844,7 +878,16 @@ void writer_state::machine_start()
 
 void writer_state::machine_reset()
 {
-	std::copy_n(&m_rom[0], 0x100000, &m_mem[0]);
+	if (real_memmap_enabled())
+	{
+		// ROM is mapped directly from the region; keep a copy of the lower
+		// 768 KiB in m_mem only for the diagnostic dump helpers, and start
+		// the SRAM cold (zeroed).
+		std::copy_n(&m_rom[0], 0xc0000, &m_mem[0]);
+		std::fill_n(&m_mem[0xc0000], 0x40000, uint8_t(0));
+	}
+	else
+		std::copy_n(&m_rom[0], 0x100000, &m_mem[0]);
 
 	// Diagnostic-only bypass of the cold-SRAM signature gate. This does
 	// NOT initialize the rest of SRAM and must never be enabled for normal

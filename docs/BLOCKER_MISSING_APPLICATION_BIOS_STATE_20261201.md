@@ -78,3 +78,24 @@ WRITER_REAL_MEMMAP=1 WRITER_SRAM_IMAGE=snap/mr_real_20261201_001833.bin \
   -seconds_to_run 32 -log -skip_gameinfo
 ```
 Para repetir el Master Reset: añadir `WRITER_TEST_MASTER_RESET_KEYS=1 WRITER_TEST_BYPASS_PASSWORD_TO_RESET=1` y volcar la SRAM con `WRITER_MEM_DUMP_FILE=... WRITER_MEM_DUMP_BASE=c0000 WRITER_MEM_DUMP_LEN=40000`.
+
+## 7. RESULTADO (2026-12-01, 00:57): la aplicación BIOS/SHELL SE ENCUENTRA con ROM A19 = A19 XOR A18
+
+Experimento: `WRITER_REAL_MEMMAP=1 WRITER_ROM_A19_XOR_A18=1` (commit 6d50a3a). Mapa de ROM usado:
+
+| Física (Z180) | Archivo ROM |
+|---|---|
+| 00000–3FFFF | 00000–3FFFF |
+| 40000–7FFFF | C0000–FFFFF |
+| 80000–BFFFF | 80000–BFFFF |
+| C0000–FFFFF | SRAM (RAM) |
+
+Resultados (30 s, Master Reset por `WRITER_TEST_MASTER_RESET_KEYS=1 WRITER_TEST_BYPASS_PASSWORD_TO_RESET=1`):
+- **Con Master Reset y SRAM fría:** el LCD ya no muestra "Missing Application BIOS". Muestra la pantalla de teclas de función **"F1 Available … F8 Available"**. Captura: Drive `writerdiag/a19_mr_20261201_005423.png`. PC final 0E27, SP=CFE8.
+- **Con la imagen de SRAM vieja** (`mr_real_20261201_001833.bin`, tomada con el mapa anterior): sigue el error, porque esa imagen tiene la tabla de directorios vacía (D0DF=0000). Es esperable. La SRAM nueva con descriptores está en `snap/a19_mr_20261201_005423.bin` (Vontar).
+- Una primera corrida (a19_test_20261201_004639) no valió: `build_writerdiag.sh` saltó el `pull` por un archivo sin versionar y compiló sin la opción. Regla: hacer `git pull --ff-only` antes de compilar y verificar el cambio con `grep`.
+
+Interpretación:
+- La cadena de bloques `3C 5A` (aplicaciones, `SHELL` en el offset de archivo C0000) está en la ROM alta, y el escáner (puntero fijo `E400` = físico 0x40000) la encuentra si la ROM de A19 es A19 XOR A18. El flag +6 = 02 del primer bloque habilita el índice 0x12 (SHELL).
+- **Conflicto con el hardware medido:** el mapa de U5 dice que 4A y 4B van a GND (4Y = 0, A19 sin inversión). Para A19 XOR A18, la entrada 4B (pin 13) tendría que estar en la red de A18 (Z180 pin 33 / ROM pin 31) y no en GND. Pendiente de medir: continuidad U5 pin 13 ↔ ROM pin 31 (A18) y U5 pin 13 ↔ GND. La nota de pin 13 = GND en el mapa de U5 r2 no tiene medición directa documentada en la conversación.
+- Con este mapa, el cuarto de la ROM en 40000–7FFFF del archivo queda inaccesible (cae en A18=A19=1 = RAM). Falta ver qué contiene y si es relevante.

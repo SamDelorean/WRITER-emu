@@ -1,0 +1,10 @@
+codigo	campo	efecto_en_pantalla	editor_cursor	A_tecleada
+CA	F1-slot (R4C5)	Enter Folder Name / Folder 1	si	si ([a_ / [aa_)
+C5	F2-slot (R4C10)	Enter Folder Name / Folder 2	si	si
+D5	F3-slot (R5C10)	Enter Folder Name / Folder (sin numero, glifos extranos: pantalla anomala)	por revisar	por revisar
+E5	F4-slot (R6C10)	Enter Folder Name / Folder 4	si	si
+EB	F5-slot (R6C4)	Enter Folder Name / Folder 5	si	si
+E3	F6-slot (R6C12)	Enter Folder Name / Folder 6	si	si
+D4	F7-slot (R5C11)	Enter Folder Name / Folder 7	si	si
+C4	F8-slot (R4C11)	Enter Folder Name / Folder 8	si	si
+FE	R7C1	Premium Apps Installed (Quiz Taker, Writing Tips, Scoring Utility)	menu con cursor >	no probado dentro

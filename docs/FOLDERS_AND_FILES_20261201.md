@@ -22,3 +22,13 @@ Flujo observado (F1 = tecla CA): Enter Folder Name -> "hi" + Return -> Enter Stu
 Persistencia (volcado SRAM, dump B2 vs init): los 3 nombres se guardan en el bloque SHELL "User DB" (FFE00, len 0x600) como campos de 16 bytes consecutivos: nombre carpeta (FFE4E..), alumno, profesor (a partir de FFE40: `hi`, `a`, `s`, separados por 16 bytes). Tambien aparecen copias en RAM de trabajo (C5DF3, C5F86), es decir el buffer de edicion. No aparece bloque 3C5A nuevo: la carpeta aun no tiene archivos.
 
 Confianza: alta en el flujo y el guardado de los 3 campos; media en el formato exacto del registro; sin probar: N (Name Your New File), K, abrir, borrar, password, capacidad.
+
+## Cuarta ronda: N = New File y K = Keyboarding (qw8 C1/C2)
+
+**N (celda R7C13):** pantalla "Name Your New File" con campo `[ ... ]` de ~24 caracteres (mas ancho que los de carpeta, 16). Nombre "a" + Return -> entra directo al EDITOR con el archivo en blanco; "hi" + Return escribe texto normal. En SRAM aparece de inmediato un bloque 3C5A en FF800: len 0x40 (solo cabecera, 0 caracteres), app "EDITOR", nombre del archivo "a" en la cabecera. El texto vive en RAM de trabajo (C604E) hasta salir del editor (A7/F8), cuando el bloque crece a 0x40+caracteres (mecanismo de la ronda 2). Hay que verificar con salida del editor que el archivo quede dentro de la carpeta "hi" y reaparezca en su menu.
+
+**K (celda R3C12):** carga la app KEYINS: pantalla "Keyboard Instructor Ver 1.10" y luego "Assessment 1". En SRAM FF800 pasa a bloque len 0x600 `KEYINS` / "KeyIns DB" (base de datos del tutor, misma talla que "User DB"). Hay fecha ("Dec. 25, 2041") en RAM de trabajo en C6989: valor por defecto del reloj/datos del tutor.
+
+Los nombres de carpeta/alumno/profesor siguen en User DB (FFE40) sin cambio en ambos casos.
+
+Sin probar: salir del editor y reabrir el archivo desde el menu de la carpeta, borrar, password, capacidad maxima.

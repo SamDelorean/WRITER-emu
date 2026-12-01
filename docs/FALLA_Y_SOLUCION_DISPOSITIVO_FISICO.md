@@ -26,3 +26,7 @@ Primera pantalla: "MEMORY ERROR WARNING!!! Data may be corrupted! Please downloa
 - story_falla_sin_xor_conInicio_20261201_090015_collage.png: aviso, contrasena, MEM INIT, "Aborting App - Fatal Error / Missing Application BIOS,0x203B".
 - story_exito_con_xor_conInicio_20261201_090015_collage.png: aviso, contrasena, MEM INIT, Welcome to the Writer, F1-F8 Available, Quickwrite, cursor.
 Videos (Drive writerdiag): video_mame_<falla|exito>_<ID>.mp4 (MAME -aviwrite) y video_<falla|exito>_<ID>.mp4 (por cuadros).
+
+## Videos (Drive writerdiag; Vontar: /mnt/sd/projects/WRITER_INSTRUCTOR/snap/)
+- MAME nativo (-aviwrite, con pantalla inicial): video_mame_falla_20261201_090455.mp4, video_mame_exito_20261201_090455.mp4
+- Por cuadros: video_falla_20261201_090148.mp4, video_exito_20261201_090148.mp4

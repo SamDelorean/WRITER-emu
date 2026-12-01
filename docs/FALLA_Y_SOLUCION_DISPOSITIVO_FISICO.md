@@ -20,4 +20,9 @@ causa podría estar en el volcado o en un banco por latch/puerto (ver BLOCKER_MI
 ## Capturas
 Drive, carpeta writerdiag: `story_falla_sin_xor_20261201_085223_collage.png` y
 `story_exito_con_xor_20261201_085223_collage.png` (más un PNG por pantalla en la subcarpeta story_*).
-Nota: en esta ruta de arranque (chord inyectado) no aparece el aviso "Data may be corrupted! Please download or backup data...".
+
+## Collages con pantalla inicial (20261201_090015)
+Primera pantalla: "MEMORY ERROR WARNING!!! Data may be corrupted! Please download or backup data as soon as possible." (aparece en falla y en solucion).
+- story_falla_sin_xor_conInicio_20261201_090015_collage.png: aviso, contrasena, MEM INIT, "Aborting App - Fatal Error / Missing Application BIOS,0x203B".
+- story_exito_con_xor_conInicio_20261201_090015_collage.png: aviso, contrasena, MEM INIT, Welcome to the Writer, F1-F8 Available, Quickwrite, cursor.
+Videos (Drive writerdiag): video_mame_<falla|exito>_<ID>.mp4 (MAME -aviwrite) y video_<falla|exito>_<ID>.mp4 (por cuadros).

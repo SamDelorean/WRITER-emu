@@ -9,3 +9,8 @@ Conclusion (alta confianza en la estructura, sin probar el flujo): F1-F8 son 8 c
 - Tras MEM INIT, F1 (CA) muestra "Enter Folder Name" con campo vacio y la etiqueta "Folder 1". Return con campo vacio (3 veces) no avanza ni cambia la SRAM.
 - 9F + F1 crea el archivo QuickWrite: aparece en FF800 un bloque con cabecera 40 00 3C 5A (64 bytes), nombre EDITOR, titulo "QuickWrite F1". La longitud del bloque es 64 con 0, 2 u 8 caracteres escritos: el texto no se confirma en SRAM mientras se edita (o vive fuera de esa pagina).
 - Pendiente: nombrar una carpeta con texto (S1, sin captura), salir del editor (A7/F8) y ver si el bloque crece; crear F2..F8; ver "N = New File"/"Name Your New File" y la lista de archivos.
+
+## Segunda ronda (qw6_A*_20261201_142254, PNG y .bin en Drive writerdiag)
+- Crear carpeta: F1 sin inicializar -> "Enter Folder Name" -> escribir nombre (hello) + Return -> "Enter Student Name" (campo vacio; Return vacio no avanza). El nombre aun no esta en SRAM: solo en RAM de trabajo (C5E24); no se crea bloque nuevo hasta completar el flujo. Faltan los pasos siguientes (Student/Teacher, contrasena).
+- Archivo QuickWrite: al escribir "hello" y salir con A7 (R2C8) o con F8 (R7C7) el bloque de F1 en FF800 pasa de 64 a 69 bytes (cabecera 40 + 5 caracteres) y el texto queda en FF840. La longitud del bloque es dinamica: 64 + numero de caracteres, y se compromete al salir del editor (no mientras se escribe). A7 y F8 se comportan igual aqui y la pantalla se queda en blanco tras la tecla.
+- Esto indica asignacion dinamica por bloques, no 8 particiones fijas. La capacidad maxima por archivo/total sigue sin medirse (probablemente la memoria libre de la SRAM; hay que localizar el limite en el Editor o llenar memoria).

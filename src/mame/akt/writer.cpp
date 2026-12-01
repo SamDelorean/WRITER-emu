@@ -885,6 +885,21 @@ void writer_state::machine_reset()
 		// the SRAM cold (zeroed).
 		std::copy_n(&m_rom[0], 0xc0000, &m_mem[0]);
 		std::fill_n(&m_mem[0xc0000], 0x40000, uint8_t(0));
+
+		// Optional persistence experiment: preload the 256 KiB SRAM
+		// (physical C0000-FFFFF) from a raw image, e.g. a dump taken after
+		// a Master Reset (WRITER_MEM_DUMP_BASE=c0000 WRITER_MEM_DUMP_LEN=40000).
+		if (char const *img = std::getenv("WRITER_SRAM_IMAGE"))
+		{
+			if (FILE *f = fopen(img, "rb"))
+			{
+				size_t const n = fread(&m_mem[0xc0000], 1, 0x40000, f);
+				fclose(f);
+				logerror("WRITER_SRAM_IMAGE: loaded %u bytes from %s into SRAM C0000\n", unsigned(n), img);
+			}
+			else
+				logerror("WRITER_SRAM_IMAGE: cannot open %s; SRAM left cold\n", img);
+		}
 	}
 	else
 		std::copy_n(&m_rom[0], 0x100000, &m_mem[0]);

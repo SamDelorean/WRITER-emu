@@ -40,3 +40,7 @@ Las teclas R2C8 (A7) y R7C7 (F8) dan el mismo resultado desde el editor: pantall
 SRAM tras guardar: bloque 3C5A en FF800 con len 0x42 = 0x40 de cabecera + 2 caracteres. Cabecera: app "EDITOR", nombre del archivo ("a"), texto "hi" en +0x40. Confirma la regla "len = 0x40 + caracteres" para un archivo con nombre dentro de carpeta. El registro de carpeta sigue en User DB (FFE40). No hay referencia visible archivo->carpeta mas alla de la posicion: pendiente comprobar con 2 archivos o 2 carpetas.
 
 Siguiente: reabrir F1 (menu de la carpeta con archivo), borrar, password.
+
+## Sexta ronda: reabrir/borrar (qw10 E1/E2) - sin resultado util
+
+Tras R2C8 el equipo muestra "Powering Down..." y no atiende teclas hasta que aparece la lista F1-F8 (mas de ~4 teclas a 22 frames). Las teclas CA y D enviadas durante ese lapso se ignoraron. Reintento con ~7 teclas de relleno (R6C1) antes de CA. Dato util: la lista F1-F8 aparece sola sin reiniciar tras salir del editor.

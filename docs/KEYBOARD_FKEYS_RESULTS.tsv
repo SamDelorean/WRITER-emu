@@ -16,3 +16,10 @@ FE	R7C1	Premium Apps Installed (Quiz Taker, Writing Tips, Scoring Utility)	menu 
 9E	R1C1	sin cambio	no	no
 9F	R1C0	Edit Quickwrite File / Select F1 to F8 (rutina 3231, como predice la tabla 0x531F)	pantalla de seleccion	no probado dentro
 A7	R2C8	pantalla F1-F8 se redibuja (sale/vuelve; handler RET en la tabla)	no	no
+AD	R2C2	sin cambio (pantalla F1-F8 se mantiene)	no	no
+C7	R4C8	sin cambio	no	no
+C8	R4C7	sin cambio	no	no
+CB	R4C4	sin cambio	no	no
+CD	R4C2	sin cambio	no	no
+CF	R4C0	sin cambio	no	no
+E7	R6C8	sin cambio	no	no

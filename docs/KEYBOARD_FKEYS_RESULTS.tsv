@@ -8,3 +8,11 @@ E3	F6-slot (R6C12)	Enter Folder Name / Folder 6	si	si
 D4	F7-slot (R5C11)	Enter Folder Name / Folder 7	si	si
 C4	F8-slot (R4C11)	Enter Folder Name / Folder 8	si	si
 FE	R7C1	Premium Apps Installed (Quiz Taker, Writing Tips, Scoring Utility)	menu con cursor >	no probado dentro
+8E	R0C1	sin cambio (pantalla F1-F8 se mantiene)	no	no
+97	R1C8	sin cambio	no	no
+98	R1C7	sin cambio	no	no
+9B	R1C4	sin cambio	no	no
+9D	R1C2	sin cambio	no	no
+9E	R1C1	sin cambio	no	no
+9F	R1C0	Edit Quickwrite File / Select F1 to F8 (rutina 3231, como predice la tabla 0x531F)	pantalla de seleccion	no probado dentro
+A7	R2C8	pantalla F1-F8 se redibuja (sale/vuelve; handler RET en la tabla)	no	no

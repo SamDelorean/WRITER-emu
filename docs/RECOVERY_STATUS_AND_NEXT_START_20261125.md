@@ -12,9 +12,9 @@ Se conserva el avance de los commits `31cc7a9` y `c652b53`: PIC RA2 → Z180 IRQ
 
 ### 2. Entrada al procedimiento Master Reset
 
-La ROM comprueba F1+F2 al inicio. El análisis de matriz identifica F1 en R2C6 y F2 en R6C6. El modo diagnóstico `WRITER_TEST_MASTER_RESET_KEYS=1` inyecta un único escaneo de 16 lecturas y después libera ambas teclas. La prueba alcanzó la pantalla `Enter Master Reset Password`.
+La ROM comprueba ESC+Z al inicio. El análisis de matriz identifica Z en R2C6 y ESC en R6C6. El modo diagnóstico `WRITER_TEST_MASTER_RESET_KEYS=1` inyecta un único escaneo de 16 lecturas y después libera ambas teclas. La prueba alcanzó la pantalla `Enter Master Reset Password`.
 
-**Alcance:** se validó el reconocimiento de la combinación F1+F2 y el acceso a la pantalla de contraseña. Todavía no se ha validado la captura de la secuencia de contraseña `ACE135` desde eventos de teclado reales. El modo headless usado en esta prueba no envió las teclas de contraseña.
+**Alcance:** se validó el reconocimiento de la combinación ESC+Z y el acceso a la pantalla de contraseña. Todavía no se ha validado la captura de la secuencia de contraseña `ACE135` desde eventos de teclado reales. El modo headless usado en esta prueba no envió las teclas de contraseña.
 
 ### 3. Ejecución de la rutina original de Master Reset
 
@@ -50,14 +50,14 @@ Todas las capturas son de 65,536 bytes: una ventana lógica de 64 KiB del modelo
 | Archivo | Propósito | SHA-256 |
 |---|---|---|
 | `snap/rom_master_reset_test.bin` | Después de ejecutar la rutina original de Master Reset | `1b4ff17641c74fcbb074b10d086287383808a241aee60ea46cee4170e86f615f` |
-| `snap/master_reset_key_test.bin` | Escaneo F1+F2 y pantalla de contraseña | `894e19239757c8b9b62b7c71b361c263d163ee57cbf5d191bd821903de651064` |
+| `snap/master_reset_key_test.bin` | Escaneo ESC+Z y pantalla de contraseña | `894e19239757c8b9b62b7c71b361c263d163ee57cbf5d191bd821903de651064` |
 | `snap/valid_signature_test.bin` | Control: firma inyectada, no equivale a reset real | `b2003c02e43a93b0b7b42d2111c3bdaadff9fff9599f529ecee62ade758f0b2b` |
 
 Log de la prueba de Master Reset: `diag/error.log`. El log registra la escritura de caracteres de ambos mensajes de error y el PC final.
 
 ## Punto de partida para la siguiente sesión
 
-1. **Validar captura real de contraseña:** ejecutar el emulador con entrada gráfica o un mecanismo de eventos de teclado reproducible; registrar la matriz completa y comprobar la secuencia `ACE135`. No dar por validada esta parte a partir de la inyección de F1+F2.
+1. **Validar captura real de contraseña:** ejecutar el emulador con entrada gráfica o un mecanismo de eventos de teclado reproducible; registrar la matriz completa y comprobar la secuencia `ACE135`. No dar por validada esta parte a partir de la inyección de ESC+Z.
 2. **Investigar Application BIOS:** desensamblar desde el sitio que solicita `BIOS`, seguir la búsqueda del nombre, formato de directorio/descriptor y código que genera `0x203B`. Determinar si el archivo debe existir en SRAM no volátil o si se copia desde ROM/otra memoria.
 3. **Cerrar el mapa de memoria:** reconstruir SRAM física de 256 KiB, líneas CS y bancos. El volcado actual de 64 KiB solo documenta la ventana visible.
 4. **Persistencia:** implementar una imagen de SRAM completa, guardar/restaurar estado y repetir el Master Reset sobre una imagen vacía. Conservar una imagen inicializada como artefacto reproducible.
@@ -71,14 +71,14 @@ No se ejecutó un borrado físico ni se modificó hardware real. La rutina de RO
 
 ## Resultado ejecutivo
 
-Se resolvió el bloqueo de comunicación PIC/IRQ1. Se demostró que el firmware reconoce F1+F2 y que la rutina original de Master Reset genera la firma y estructura inicial de RAM en las áreas observadas. El siguiente obstáculo es `Missing Application BIOS, 0x203B`. El próximo trabajo debe centrarse en la captura de contraseña, el formato de almacenamiento y la localización/carga de la Application BIOS, no en volver a forzar la firma de RAM.
+Se resolvió el bloqueo de comunicación PIC/IRQ1. Se demostró que el firmware reconoce ESC+Z y que la rutina original de Master Reset genera la firma y estructura inicial de RAM en las áreas observadas. El siguiente obstáculo es `Missing Application BIOS, 0x203B`. El próximo trabajo debe centrarse en la captura de contraseña, el formato de almacenamiento y la localización/carga de la Application BIOS, no en volver a forzar la firma de RAM.
 
 
 ## Nueva investigación — ruta de entrada de contraseña (2026-11-25, continuación)
 
 ### Separación entre detección de chord y lectura de caracteres
 
-La rutina de matriz `0x0CF6` recorre ocho filas mediante `OUT (0x40),E` y lee dos bancos de columnas en `0x82` y `0x80`. El patrón esperado en `0x23AC` confirma F1=R2C6 y F2=R6C6: los bytes de columna `0x40` están en los índices 5 y 13 de la tabla de 16 bytes. Esta es la ruta usada para reconocer F1+F2 al arranque.
+La rutina de matriz `0x0CF6` recorre ocho filas mediante `OUT (0x40),E` y lee dos bancos de columnas en `0x82` y `0x80`. El patrón esperado en `0x23AC` confirma Z=R2C6 y ESC=R6C6: los bytes de columna `0x40` están en los índices 5 y 13 de la tabla de 16 bytes. Esta es la ruta usada para reconocer ESC+Z al arranque.
 
 La primitiva `0x062F`, en cambio, espera el bit 7 del registro interno Z180 `0x05` y lee el registro `0x09`. Es la ruta de recepción serie ASCI1 (STAT1/RDR1), no un segundo escaneo directo de la matriz. En el flujo de arranque `0x243F–0x2456`, la ROM llama cuatro veces a `0x062F` y guarda los bytes en D011/D013.
 
@@ -96,7 +96,7 @@ Esto confirma que RB0→RXA1 es una ruta de datos real del PIC hacia el Z180. Si
 
 ### Consecuencia para la validación de ACE135
 
-No se ha validado todavía la contraseña. La pantalla de contraseña fue alcanzada mediante la prueba de F1+F2, pero para introducir ACE135 se requiere comprender y reproducir la ruta que alimenta ASCI1/RDR1, además de las señales de teclado que provocan la actividad PIC. El modelo actual solo aproxima RB3 con `any_key_pressed()` y no modela RB4; por ello aún no representa completamente la interfaz eléctrica de teclado/PIC.
+No se ha validado todavía la contraseña. La pantalla de contraseña fue alcanzada mediante la prueba de ESC+Z, pero para introducir ACE135 se requiere comprender y reproducir la ruta que alimenta ASCI1/RDR1, además de las señales de teclado que provocan la actividad PIC. El modelo actual solo aproxima RB3 con `any_key_pressed()` y no modela RB4; por ello aún no representa completamente la interfaz eléctrica de teclado/PIC.
 
 ### Siguiente experimento controlado
 
@@ -118,7 +118,7 @@ Por ello, el enlace RB0→RXA1 está confirmado como transporte de la cuenta tem
 
 La ROM compara `D03C` contra la cadena `ACE135\0` en `0x24B5–0x24BB`. El punto pendiente es identificar quién llena D03C y cómo se alimenta la cola de eventos que consume `0x0CBE` desde D08D. El único barrido directo de matriz identificado en el mapa estático de I/O es `0x0CF6`, usado en la comprobación de teclas especiales del arranque. Hay otros accesos a puertos en direcciones superiores, pero deben validarse como código ejecutable y no como falsos positivos de datos.
 
-**Estado correcto:** F1+F2 por matriz directa está demostrado; firma y estructura RAM tras Master Reset están demostradas; el ingreso real de ACE135 y el origen de D03C/D08D no están demostrados. El próximo análisis debe rastrear escritores de D03C y productores de la cola D08D, además de validar el código que escanea la matriz durante la fase de contraseña.
+**Estado correcto:** ESC+Z por matriz directa está demostrado; firma y estructura RAM tras Master Reset están demostradas; el ingreso real de ACE135 y el origen de D03C/D08D no están demostrados. El próximo análisis debe rastrear escritores de D03C y productores de la cola D08D, además de validar el código que escanea la matriz durante la fase de contraseña.
 
 
 ### Continuación — consumidor de eventos y descarte de falsos positivos (2026-11-25)
@@ -181,7 +181,7 @@ Se consiguió ejecutar la rutina de Master Reset de la ROM sin cambiar el PC mie
 
 Secuencia y evidencia:
 
-1. El chord F1+F2 alcanza `Enter Master Reset Password`. El editor está inicializado: `D1E7=D03C`, `D1E9=D03C`, `D1EB=0006`, `D1ED=008C`; el Z180 espera en `0E27`, `SP=CFF0`.
+1. El chord ESC+Z alcanza `Enter Master Reset Password`. El editor está inicializado: `D1E7=D03C`, `D1E9=D03C`, `D1EB=0006`, `D1ED=008C`; el Z180 espera en `0E27`, `SP=CFF0`.
 2. El driver lee el vector real de IRQ1 en `D700-D701` (`182A`) y lo redirige temporalmente a `2523`. El PIC permanece operativo y conserva RA2→`/INT1`; no se fuerza el despertar.
 3. El siguiente pulso PIC en RA2 despierta al Z180 desde `SLP` y entrega la ejecución al destino `2523` a través del vector IRQ1. La rutina comienza con `CALL 22F3`; en `2526` la ROM instala su propia pila `SP=D000`.
 4. La ROM ejecuta sus llamadas de inicialización (`112B`, `10CC`, `10B1`, `2206`) y escribe por sí misma `D000=916A` y `D002=5A3C`. Al detectar ambas firmas, el driver restaura `D700-D701=182A`.

@@ -121,3 +121,8 @@ Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y 
 - F8 = **Power Off** ("Powering Down..." en el editor, luego vuelve al menú de archivos). Pendiente: celda física.
 - AD, FA, F9: sin efecto visible; las 'a' siguientes salen minúsculas ("hiaa"). Ninguno es Caps Lock por tap.
 - Caps Lock sigue sin localizar: taps de R2C9, R5C9, R4C15 y estos 3 códigos no enclavan. Siguiente (sin compilar): hold largo de R4C15 antes de la tecla, y revisar en la ROM del editor la lógica de D088 / handler 0D9A.
+
+## Caps Lock = R5C5 (confirmado, qw40) — 2026-12-02
+- ROM: en la tabla 0x964 solo la entrada idx 90 (R5C5) usa el handler 0D8C (`D088 ^= (DE)`, byte 0x20): es el único enclavamiento. Los demás handlers (0D68/0D94/0D9A/0DA4/0DBC) no tocan D088.
+- Prueba CAPS1 (base + R5C5 + a + a): "hiAA" → un tap enclava mayúsculas. CAPS2 (segundo tap desactiva): pendiente de ver.
+- Sin asignar tras esto: Pause y Option (R4C15, shift-like al mantener). Candidatos Pause entre códigos sin efecto: AD (R2C2), F9 (R7C6), FA (R7C5), FE (R7C1).

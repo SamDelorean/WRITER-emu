@@ -138,3 +138,8 @@ Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y 
 - Alt R6C1 mantenida: 'a' y '1' no producen carácter visible (otro código/comando).
 - Conclusión: **R4C15 = otro Shift** (tercer bit de shift en la matriz); no hay tecla Option distinta. Modificadores cerrados: Shift (R2C9, R5C9, R4C15), Caps R5C5 (conmuta), Ctrl R3C7, Alt R6C1.
 - Pendiente solo Pause (prueba B: AD/F9/FA/FE durante Send).
+
+## qw43 (prueba B): Pause durante Send — 2026-12-02
+- 9E (Send to Computer) + AD / F9 / FA / FE: el envío sigue normal ("Sending Data", 154 de 700 al final); los 4 PNG casi idénticos (10569–10573 bytes). Ninguno pausa.
+- **Pause: sin función observable en el emulador** con los códigos candidatos; no hay entrada de tabla distinta que la explique. Se deja como "sin función conocida" (probablemente sin uso en esta versión de firmware, o solo con hardware real).
+- **Teclado cerrado** salvo Pause: letras/dígitos/símbolos, flechas, Home/End/PgUp/PgDn/Del, Spell Check, Thesaurus, Score, Send ×2, Power Off, Shift ×3, Caps, Ctrl, Alt.

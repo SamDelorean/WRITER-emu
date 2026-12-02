@@ -86,3 +86,11 @@ Aclaración: el 0xFD visto al final de la primera captura corta (34 s) era un ar
 1. Binario writerdiag con `WRITER_SEND_EDGES=<archivo>` (commit 872de83 en adelante).
 2. Teclas: carpeta "hi"(…) → archivo → texto "hi" → 9E o 8E (scripts run_qw44.sh / run_qw45.sh en Vontar).
 3. `python3 tools/decode_send_ir.py <archivo_flancos>` → tramas, pares válidos, hex de los datos.
+
+## 7. Captura a TXT / PDF (equivalente a AS2K, sin compilar)
+- AS2K guarda el texto enviado al PC como .txt y convierte el trabajo de impresión (PCL) a PDF con `as2k_pcl_to_pdf.py` (cupsfilter).
+- Writer: `python3 tools/writer_send_capture.py <flancos.txt> [--out PREFIJO]` (o `--bin` con datos ya decodificados) →
+  `PREFIJO.txt` (CR/CRLF → salto de línea; FF → salto) y `PREFIJO.pdf` (Courier, una página por Form Feed; sin dependencias).
+  Valida los pares L^AA y avisa si la captura está incompleta.
+- Flujo: emulador con `WRITER_SEND_EDGES` → script → .txt (Send to Computer, 9E) o .pdf (Send to Printer, 8E).
+- Muestras: docs/captures/send_9e_computer_hi.txt y send_8e_printer_hi.pdf.

@@ -133,3 +133,12 @@ Capacidad: la RAM libre con 1 carpeta y 1 archivo pequeno es 194.0K y hay 236 en
 - Solo cambian estos 5 bytes en FFE00–FFFFF respecto al volcado inicial.
 
 **Capacidad (estático, ROM):** no hay límite fijo por archivo; solo avisos de memoria (Free RAM 194.0K, 236 entradas libres).
+
+## Duodécima ronda: dos archivos en una carpeta (qw21)
+
+Secuencia: carpeta `hi` → N, `a`, texto `hi` → ESC (guarda y vuelve al menú) → N, `p`, texto `qq` → apagar/encender → F1.
+- ESC (R6C6) dentro del editor guarda y vuelve al menú de la carpeta.
+- Tras reiniciar, el menú lista los archivos con cursor `>`: `p` primero (el más reciente) y `a` debajo. Return abre `p` con su texto `qq`.
+- SRAM: un bloque 3C5A por archivo, separados 0x200: `a` en FF800 (len 0x42, "EDITOR", nombre en +0x1D, texto en +0x40 = `hi`) y `p` en FF600 (texto `qq`). El siguiente bloque se asigna a una dirección menor.
+- Cada cabecera lleva un par de bytes distinto en +0x2E/+0x2F (`63 fc` en `a`, `66 0b` en `p`), posible checksum/identificador (sin decodificar).
+- El enlace entre archivos no está en un puntero visible dentro del bloque: el directorio vive en User DB (FFE00).

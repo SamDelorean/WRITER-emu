@@ -127,3 +127,8 @@ Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y 
 - Prueba CAPS1 (base + R5C5 + a + a): "hiAA" → un tap enclava mayúsculas. CAPS2 (segundo tap desactiva): pendiente de ver.
 - Sin asignar tras esto: Pause y Option (R4C15, shift-like al mantener). Candidatos Pause entre códigos sin efecto: AD (R2C2), F9 (R7C6), FA (R7C5), FE (R7C1).
 - CAPS2 (R5C5, a, R5C5, a, a) → "hiAaa": **R5C5 conmuta** (1er tap activa, 2º desactiva). Caps Lock cerrado.
+
+## qw41: FE, E3, EB — 2026-12-02
+- Sin efecto en el editor (tamaño de PNG 9446–9454, igual al caso "hiaa"; no se vieron las imágenes). Ninguno es Pause/Option visible ahí.
+- Pause sigue sin ubicar: AD, F9, FA, FE no hacen nada en el editor. Probablemente solo actúa durante Send/impresión; se verificará con la captura de Send.
+- Option sigue pendiente (R4C15, hold largo).

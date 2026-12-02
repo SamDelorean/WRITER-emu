@@ -184,3 +184,10 @@ Secuencia: Utilities → Auto-Thesaurus → A → `hi` → Return → apagar/enc
 - Es el mismo mecanismo que un archivo de texto (cabecera 3C5A, nombre en +0x1D). Como en los archivos, se confirma al apagar.
 - El bloque de datos del usuario (FFE00) no cambia; la lista de palabras es independiente de la carpeta.
 - **Writing Checklist (CL3):** la prueba con apagado no terminó limpia (la secuencia de apagado coincidió con la pantalla "No Checklists / A = Add"); el bloque de checklists queda sin confirmar.
+
+## Decimonovena ronda: Writing Checklist Editor (qw29)
+
+- Flujo: FE (con R6C1) → FD → Return → `A` → título (`hi`) → Return → pantalla de edición del checklist (texto de elementos) → ESC (R6C6). La lista pasa a mostrar `>hi` con `A = Add / T = Title / D = Delete`.
+- En el editor de checklist, R2C8 (A7, apagado) no apagó el equipo: el escenario siguió en "Writing Checklist Editor". No se pudo confirmar el commit al apagar (a diferencia de Auto-Thesaurus, qw28).
+- SRAM: al abrir el editor se crea el bloque 3C5A **"Writing Checklists"** en FF800 (cabecera `40 00 3c 5a`, nombre en +0x1D) y el contenido está en FEE00–FF9FF: checklists de fábrica en texto ASCII ("Good Writing Checklist", "Persuasive Essay", "Response to Literature", "Six Trait Writing", "Each Body Paragraph", "My Concluding Paragraph"…, con líneas `___…`). Es decir, el editor trabaja sobre una copia en RAM de los checklists predefinidos.
+- El checklist de usuario `hi` no se localizó como cadena `hi\0` en esa región (pendiente: repetir con apagado correcto, p.ej. salir al menú de carpeta y apagar con F8/R7C7).

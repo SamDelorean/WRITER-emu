@@ -99,3 +99,24 @@ Causa del fallo de qw14: snap/qw5.lua pulsa WRITER_MOD en frames fijos 1400-1695
 | R6C1 + I (R0C12) | "Set IR Delay / Current Delay : 0 / New Delay : [ ]" (parametro de software; el equipo no tiene IR, no relevante para el emulador) |
 
 El modificador R6C1 (bit2 de D088) es la tecla de "funcion de carpeta". Pendiente: acordes R6C1+R4C15 (+C hora, +H Writing Helpers, +T Writing Tips), FE (Applications/Utilities, posible via a System Memory), confirmar que Y borra la carpeta y limpia sus bloques, y capacidad.
+
+## Decima ronda: pantalla de lista F1-F8, Utilities, borrado de carpeta, System Memory (qw17/qw18/qw19)
+
+Tabla de teclas de la lista F1-F8 (ROM, `call 554D` en 0x5298/0x531C, palabra [flags<<8|codigo] -> handler):
+
+| Entrada | Accion | Resultado observado |
+|---|---|---|
+| 00CA,00C5,00D5,00E5,00EB,00E3,00D4,00C4 | F1..F8 | crear/abrir carpeta 1-8 |
+| **04CA,04C5,04D5,...** (R6C1 + F1, F2, F3...) | **F9..F16** | "Enter Folder Name / Folder 9": hay 16 carpetas, F9-F16 con R6C1 |
+| 009F | Edit Quickwrite File | "Select F1 to F8" |
+| **0451 (R6C1 + Q, R0C6)** | **System Memory** | `Free RAM : 194.0K` / `Free Files : 236` (con 1 carpeta y 1 archivo de 2 caracteres) |
+| 041B (R6C1 + ESC, R6C6) | prueba de EPROM | "Checking EPROM..." (diagnostico/checksum de ROM) |
+| 1443 (R6C1+R4C15 + C) | ajustar hora | sin probar |
+| 144B (R6C1+R4C15 + K) | handler 3731 | sin probar |
+| 1449 (R6C1+R4C15 + I) | Set Unit Network ID (499B) | no relevante (red/IR inexistente) |
+
+Menu de carpeta, FE: con R6C1 (04FE) abre "Utilities" con `Auto-Thesaurus Editor` y `Writing Checklist Editor` (Return en el primero -> "Auto-Thesaurus Bad Word List / Word List Empty / A = Add"). FE sin modificador (00FE, "Applications") no mostro cambio visible en la prueba.
+
+Borrar carpeta (qw18 N4): R6C1+D -> "Delete Folder 1? (Y/N)?" -> Y -> "WARNING! Deleting folder will erase all files. Are you sure you want to delete folder? (Y/N)?" -> Y -> lista con "F1 Available". Doble confirmacion.
+
+Capacidad: la RAM libre con 1 carpeta y 1 archivo pequeno es 194.0K y hay 236 entradas de archivo libres (todavia sin determinar el limite por archivo ni como varia al escribir texto largo). Siguiente: escribir ~2000 caracteres y ver el descenso de Free RAM; crear varios archivos para ver Free Files.

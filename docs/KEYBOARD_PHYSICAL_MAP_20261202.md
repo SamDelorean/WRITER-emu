@@ -81,3 +81,22 @@ writer.cpp no tiene hoy ninguna captura de la salida serie/IR/impresora (ni vari
 Corrige la nota anterior: 9B no es Spell Check, es Thesaurus (la leyenda AS2K estaba equivocada para esa celda).
 
 Sin efecto visible en el editor con texto "hi" (qw33): CD (R4C2), C8 (R4C7), C7 (R4C8), E7, FF (R7C0), FA (R7C5), F9 (R7C6). Probablemente Pause, Home, End, PgUp, PgDn, Del y flechas; sin asignar una a una.
+
+## Teclas de cursor (qw34/qw35, 2026-12-02)
+
+Prueba: archivo con 4 líneas "hi", tecla X y luego un marcador "a". qw34 parte del final del texto; qw35 parte del inicio (tras C8).
+
+| Código | Celda | Efecto observado |
+|---|---|---|
+| FD | R7C2 | **↓** (desde el inicio: la "a" cae en el inicio de la línea 2) |
+| FF | R7C0 | **→** (desde el inicio: "hai") |
+| CD | R4C2 | **Del** (borra el carácter bajo el cursor: "ai") |
+| C7 | R4C8 | **Home** (inicio de línea: "ahi" en la línea 4) |
+| 97 | R1C8 | **End** (fin de línea: "hia") |
+| C8 | R4C7 | **Inicio del documento** (desde el final salta a la línea 1, col 0) |
+| 98 | R1C7 | Sube varias líneas conservando columna (desde la línea 4 a la 1): **PgUp** (probable) |
+| E7, FA, F9, F7, AD | R?? | Sin efecto en inicio ni en final del texto: sin función de cursor sin modificador |
+
+Notas:
+- En qw34 FD, desde el final, dejó la "a" en la línea 3 y la pantalla dejó de mostrar la 4.ª línea; no concuerda con ↓ (en qw35 sí). Pendiente de repetir con más líneas.
+- Faltan por ubicar ← y ↑, PgDn, Home/End de documento, Pause: las teclas sin efecto pueden requerir modificador (las tablas tienen variantes mod 08 para C7 y 97).

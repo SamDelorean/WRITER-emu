@@ -12,10 +12,12 @@ Decisión del usuario: no se inicia el trabajo hasta que Surf esté en línea. E
 
 ## 2. Cambios de la UI para Writer
 **Pantalla:** LCD HD44780 40×4 (el emulador ya vuelca `WRITER_UI_FRAME_FILE`; confirmar formato/tamaño antes de adaptar el dibujo).
-**Teclas virtuales (decisión del usuario 2026-12-02): solo las funciones especiales F que no existen como tecla propia en el teclado.**
-Una sola fila: **F1…F8** (ranuras de carpeta/archivo, códigos CA, C5, D5, E5, EB, E3, D4, C4 en las celdas R4C5, R4C10, R5C10, R6C10, R6C4, R6C12, R5C11, R4C11;
-fuente docs/KEYBOARD_FKEYS_20261201.md y KEYBOARD_FKEYS_RESULTS.tsv). Las demás teclas (Send, Spell Check, Thesaurus, Score, flechas, Home/End, PgUp/PgDn, Del, Enter, Shift/Caps/Ctrl/Alt)
-ya existen físicamente y se usan con el teclado del anfitrión; no llevan botón virtual. Pendiente de decidir con el usuario si FE (Premium Apps, R7C1) también lleva botón.
+**Teclas virtuales (decisión del usuario 2026-12-02): las funciones especiales que no tienen tecla propia en el teclado.** Dos filas:
+| Fila | Botones (celda / código) |
+|---|---|
+| 1 | **F1…F8** (R4C5 CA, R4C10 C5, R5C10 D5, R6C10 E5, R6C4 EB, R6C12 E3, R5C11 D4, R4C11 C4; fuente KEYBOARD_FKEYS_20261201.md) |
+| 2 | **Send→Computer** (R1C1, 9E), **Send→Printer** (R0C1, 8E), **Spell Check** (R1C2, 9D), **Thesaurus** (R1C4, 9B), **Score** (R4C0, CF), **Premium Apps** (R7C1, FE) |
+Fuera de los botones (existen como teclas y se usan con el teclado del anfitrión): letras, dígitos, flechas, Home/End, PgUp/PgDn, Del, Enter, Shift/Caps/Ctrl/Alt. Power queda en el menú Máquina.
 Teclado del anfitrión → matriz Writer con la tabla completa (letras/dígitos ya mapeados por celda).
 
 **Menús adaptados (solo funciones conocidas):**

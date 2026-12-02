@@ -34,20 +34,39 @@ Cada dato **L** se envía dos veces: primero **L**, luego **L XOR 0xAA** (rutina
 - recuperar L de cualquiera de los dos.
 Tras el segundo byte, el firmware puede insertar una espera (D077, rutina 052A) → fin de par con pausas variables.
 
-## 4. Contenido enviado (texto de prueba: carpeta "a"/estudiante "a"/profesor "s", archivo "a", texto "hi")
-Datos (L, sin los L^AA), 9E (Send to Computer) y 8E (Send to Printer) idénticos en este tramo:
+## 4. Contenido enviado (capturas completas qw45; texto de prueba: estudiante "a", profesor "s", archivo "a", texto "hi")
+Datos L sin los L^AA. Los dos modos envían la misma plantilla de página; cambian el fin de línea y el relleno.
+Archivos de referencia (datos puros): `docs/captures/send_9e_computer_hi.bin` (700 bytes) y `docs/captures/send_8e_printer_hi.bin` (807 bytes).
 
+**9E = Send to Computer — 700 bytes, 1400 tramas (700 pares, 700/700 válidos). Fin de línea = CR (0D). Sin relleno ni salto de página.**
 ```
-20 20 "Student : a" (espacios hasta col. 48) "File : a" 0D
-20 20 "Teacher : s" (espacios hasta col. 48) "Date : Dec. 25, 2041 " 0D
-"-------------------------------------------" (43 guiones)
-FD ...   (siguiente carácter, cortado al terminar la captura de 34 s)
+"  Student : a" + espacios hasta col. 57 + "File : a" CR
+"  Teacher : s" + espacios hasta col. 49 + "Date : Dec. 25, 2041 " CR     (fecha del RTC del emulador)
+79 guiones CR
+CR
+"hi" CR                                    <- cuerpo del documento
+79 guiones CR
+(29 espacios)"Good Writing Checklist" CR
+CR
+"____  I capitalized words correctly." CR
+"____  I used correct punctuation (end marks, commas, quotation marks)." CR
+"____  I used the Spell Checker to check my spelling." CR
+"____  I used exact and interesting language." CR
+"____  I checked my writing carefully for sentence fragments and run-ons." CR
+"____  I read my writing carefully and looked for ways to make it better." CR
 ```
-- Cabecera de página: 2 líneas de 56 columnas + línea de guiones. Fecha de ejemplo del RTC emulado ("Dec. 25, 2041").
-- CR = 0x0D separa líneas (el firmware inserta además un carácter tras CR por la pila 0134, D044).
-- 0xFD tras la línea de guiones: aún no identificado (¿marca de inicio de cuerpo o carácter de formato?). Pendiente decodificar con qw45.
-- Totales mostrados en pantalla durante el envío: 700 (9E) y 807 (8E) para el mismo texto → los formatos difieren en longitud;
-  la diferencia concreta (cuerpo/códigos de impresora) se documenta tras qw45.
+**8E = Send to Printer — 807 bytes, 1614 tramas (807 pares, 807/807 válidos). Fin de línea = CR LF (0D 0A). Mismo contenido, pero:**
+- después del cuerpo ("hi" CR LF) rellena con **líneas en blanco (CR LF repetido)** hasta llenar la página (≈53 líneas vacías) antes de la regla inferior y del checklist (el checklist queda al pie de la hoja);
+- termina con **0x0C (Form Feed)**: expulsión/salto de página.
+Las líneas de cabecera, reglas de 79 guiones y el checklist son idénticos.
+
+Aclaración: el 0xFD visto al final de la primera captura corta (34 s) era un artefacto de decodificar una trama truncada; no aparece en las capturas completas.
+- La plantilla (cabecera Student/Teacher/File/Date, regla y "Good Writing Checklist") la produce el firmware; el cuerpo es el texto escrito en el editor.
+- Longitudes de línea: 79 columnas útiles (regla de 79 guiones).
+
+## 4b. Asignación de teclas confirmada
+- **9E (R1C1) = Send to Computer** (CR, 700 bytes, sin padding).
+- **8E (R0C1) = Send to Printer** (CR LF, 807 bytes, relleno de página + FF).
 
 ## 5. Notas para el receptor (ATtiny)
 - Un receptor IR integrado tipo TSOP (38 kHz) NO detectará 19.2 kHz; usar fotodiodo/fototransistor + filtro/detector

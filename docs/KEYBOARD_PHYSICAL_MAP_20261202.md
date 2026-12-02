@@ -143,3 +143,6 @@ Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y 
 - 9E (Send to Computer) + AD / F9 / FA / FE: el envío sigue normal ("Sending Data", 154 de 700 al final); los 4 PNG casi idénticos (10569–10573 bytes). Ninguno pausa.
 - **Pause: sin función observable en el emulador** con los códigos candidatos; no hay entrada de tabla distinta que la explique. Se deja como "sin función conocida" (probablemente sin uso en esta versión de firmware, o solo con hardware real).
 - **Teclado cerrado** salvo Pause: letras/dígitos/símbolos, flechas, Home/End/PgUp/PgDn/Del, Spell Check, Thesaurus, Score, Send ×2, Power Off, Shift ×3, Caps, Ctrl, Alt.
+
+## Send confirmado por captura — 2026-12-02
+- R1C1 (9E) = Send to Computer; R0C1 (8E) = Send to Printer (qw45: 700 bytes CR vs 807 bytes CR LF + relleno + FF). Ver SEND_IR_PROTOCOL_20261202.md.

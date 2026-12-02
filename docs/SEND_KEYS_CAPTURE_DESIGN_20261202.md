@@ -70,3 +70,8 @@ Script Lua en snap/ (p.ej. qw33.lua) con el depurador de MAME ya incluido: `-deb
 - 9E y 8E arrancan con el mismo preámbulo (misma secuencia 193,64,64,32,97 pulsos repetida) y dan ≈935 ráfagas cada una en el tramo capturado; diferencias entre 9E y 8E aún no analizadas.
 - Decodificación de bytes: probado UART 8–11 bits/trama, ambas polaridades y ambos órdenes de bit sin hallar la relación L / L^AA esperada; falta fijar el esquema de trama (posible codificación por posición de pulso). Herramientas: tools/send_edges_lib.py y tools/send_edges_scan.py (barrido de parámetros).
 - Pendiente: acotar el preámbulo y la trama con el código 0680 (9 bits por byte) y comparar 9E vs 8E byte a byte.
+
+## 9. Codificación resuelta y primer decode (qw44)
+- ROM 0680: por byte, 1 bit de arranque (portadora ON), 8 bits de datos LSB primero (bit 0 = portadora ON, bit 1 = en reposo/alto), 2 bits de parada en reposo; unidad = 31 bucles de portadora (~32.2 pulsos × 52.08 µs ≈ 1.677 ms). Cada dato L se envía seguido de L^AA.
+- Decodificador: tools/decode_send_ir.py (usa tools/send_edges_lib.py). Resultado qw44 (34 s, envío truncado): 349 tramas, 349 bits de arranque correctos, **174/174 pares con L^L2 == AA**.
+- Contenido recibido al inicio de ambos envíos (9E y 8E, idénticos en este tramo): `20 20 "Student : a"` + espacios (cabecera de la salida). Falta el cuerpo ("hi") y la diferencia 9E/8E; qw45 repite con 120 s.

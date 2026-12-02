@@ -80,7 +80,7 @@ Aclaración: el 0xFD visto al final de la primera captura corta (34 s) era un ar
 - Tolerancia de tiempo: la unidad es ±0.5 % (reloj del emisor), sobra con el oscilador interno del ATtiny recalibrado.
 - Lo que ve el receptor es la luz de LED1: durante un bit "0" el LED parpadea a ≈19.2 kHz (promedio ≈ medio brillo, ciclo ≈50 %);
   durante un bit "1" queda apagado. La luz es la portadora ON/OFF: el detector de envolvente entrega nivel alto = bit 0.
-- Falta confirmar con la hoja de LED1 si emite IR o visible (el análisis lo llama "indicador"); si es visible, el receptor puede usar fototransistor normal.
+- LED1 es **infrarrojo** (indicación del usuario, a verificar en su momento con el componente): el receptor debe ser un fotodiodo/fototransistor sensible a IR (≈850–950 nm típico) con detector de envolvente para la portadora de 19.2 kHz.
 
 ## 6. Cómo reproducir la captura
 1. Binario writerdiag con `WRITER_SEND_EDGES=<archivo>` (commit 872de83 en adelante).

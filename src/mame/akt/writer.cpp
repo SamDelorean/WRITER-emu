@@ -164,6 +164,11 @@ private:
 	bool m_test_pic_ram_trace = false;
 	uint16_t m_pic_ram_trace_last_pc = 0xffff;
 	TIMER_CALLBACK_MEMBER(test_master_reset);
+	// Send capture: log every RTS0 edge (firmware bit-bangs Send data on
+	// CNTLA0 bit 4 via ROM 0x0680). Enabled with WRITER_SEND_EDGES=<file>;
+	// each line is "<time_ns> <level>". Decoded offline (tools/decode_send_edges.py).
+	void rts0_w(int state);
+	FILE *m_send_edges = nullptr;
 	virtual void machine_reset() override ATTR_COLD;
 
 	// Minimal headless frame-dump bridge, same env-var pattern as AS2K's
@@ -552,6 +557,15 @@ TIMER_DEVICE_CALLBACK_MEMBER(writer_state::d017_tick)
 // proportionally faster at a higher clock; if the PC sits in the same
 // range at the same real time regardless of clock, that range is gated by
 // something other than Z180 instruction throughput.
+void writer_state::rts0_w(int state)
+{
+	if (m_send_edges)
+	{
+		std::fprintf(m_send_edges, "%lld %d\n", (long long)(machine().time().as_double() * 1e9), state ? 1 : 0);
+		std::fflush(m_send_edges);
+	}
+}
+
 TIMER_DEVICE_CALLBACK_MEMBER(writer_state::pc_trace_tick)
 {
 	if (m_test_pc_trace)
@@ -796,6 +810,8 @@ void writer_state::machine_start()
 	}
 	if (m_test_disable_pic_reset)
 		logerror("TEST: PIC-driven Z180 /RESET suppressed; measuring one uninterrupted boot-to-HALT/SLP attempt\n");
+	if (char const *se = std::getenv("WRITER_SEND_EDGES"))
+		m_send_edges = std::fopen(se, "w");
 	if (std::getenv("WRITER_TEST_PC_TRACE_MS"))
 	{
 		m_test_pc_trace = true;
@@ -1109,6 +1125,7 @@ void writer_state::writer(machine_config &config)
 	// used by default; real hardware is 3'072'000 (see above).
 	if (char const *hz = std::getenv("WRITER_TEST_CLOCK_HZ"))
 		m_maincpu->set_clock(std::atol(hz));
+	m_maincpu->rts0_wr_callback().set(FUNC(writer_state::rts0_w));
 	m_maincpu->set_addrmap(AS_PROGRAM, &writer_state::map_program);
 	m_maincpu->set_addrmap(AS_IO, &writer_state::map_io);
 	m_maincpu->txa1_wr_callback().set(FUNC(writer_state::z180_txa1_w));

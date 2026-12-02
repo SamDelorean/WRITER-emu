@@ -63,3 +63,10 @@ Script Lua en snap/ (p.ej. qw33.lua) con el depurador de MAME ya incluido: `-deb
 - Confirmar físicamente 9E=Computer / 8E=Printer con la salida capturada.
 - Mapear bits mod 04/10 a teclas de D088.
 - Confirmar el pin de RTS0 en el esquema (U5 / emisor IR).
+
+## 8. Resultado de la captura (qw44, binario compilado 2026-12-02 con WRITER_SEND_EDGES)
+- RTS0 sí conmuta durante Send (≈134 000 flancos en 6.7 s para 9E y para 8E; el test termina antes de acabar el envío).
+- **No son bits directos: es una portadora.** Flancos cada ≈26 µs (periodo ≈52.08 µs ≈ 19.2 kHz) agrupados en ráfagas de 32·k pulsos separadas por pausas. Unidad de bit ≈ 32.2 pulsos ≈ 1.677 ms (≈596 baudios). Ráfagas de 32/64/96/128/192 pulsos = 1/2/3/4/6 bits "encendidos". Esto coincide con un emisor IR modulado (LED J1), no con un UART.
+- 9E y 8E arrancan con el mismo preámbulo (misma secuencia 193,64,64,32,97 pulsos repetida) y dan ≈935 ráfagas cada una en el tramo capturado; diferencias entre 9E y 8E aún no analizadas.
+- Decodificación de bytes: probado UART 8–11 bits/trama, ambas polaridades y ambos órdenes de bit sin hallar la relación L / L^AA esperada; falta fijar el esquema de trama (posible codificación por posición de pulso). Herramientas: tools/send_edges_lib.py y tools/send_edges_scan.py (barrido de parámetros).
+- Pendiente: acotar el preámbulo y la trama con el código 0680 (9 bits por byte) y comparar 9E vs 8E byte a byte.

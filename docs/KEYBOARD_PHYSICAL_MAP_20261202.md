@@ -47,3 +47,22 @@ La tecla física On/Off es A7 (R2C8). El código **F8 (R7C7) no es la tecla Fold
 ## Nota de método
 
 Las pruebas con códigos candidatos de flecha (qw26: FD, FF, FA, F9, F7) mostraron que FF, FA, F9 y F7 cierran Utilities y FD baja el cursor; esto, junto a la leyenda de 3731, es la base para asignar el resto de teclas.
+
+## Teclas Send (qw32, editor con texto "hi", archivo `a` en carpeta `hi`)
+
+Candidatos de la fila R1/R0/R2 de la ROM, pulsados dentro del editor:
+
+| Código | Celda | Resultado en pantalla |
+|---|---|---|
+| **9E** | R1C1 | "Formatting" → "Sending Data  0% … 154 of 700 … 100%" |
+| **8E** | R0C1 | "Formatting" → "Sending Data  0% … 156 of 807 … 100%" |
+| 9D | R1C2 | "Checking..." (revisión ortográfica) |
+| AD | R2C2 | sin cambio visible (`hi_`) |
+| 98 | R1C7 | sin cambio visible |
+| 97 | R1C8 | sin resultado en la captura revisada |
+
+Conclusión: **9E y 8E son las dos teclas Send** (Send to Computer / Send to Printer). Ambas formatean el texto y lo envían con la pantalla "Sending Data", pero con contadores distintos (700 vs 807 para el mismo texto), lo que sugiere dos formatos de salida (equipo vs impresora). Falta asignar cuál es cuál; 9D es Spell Check (en la leyenda AS2K 9B aparecía como SpellCheck: queda por reconciliar 9B/9D con Thesaurus/Spell Check).
+
+## Captura e impresión (pendiente, requiere compilar)
+
+writer.cpp no tiene hoy ninguna captura de la salida serie/IR/impresora (ni variable de entorno equivalente a las de AS2K). Para establecer el mecanismo como en AS2K hace falta un gancho en el emulador (TX de ASCI0/ASCI1 y, si aplica, el puerto de impresora) que vuelque los bytes a un archivo durante "Sending Data". Eso exige recompilar el binario de Vontar y por instrucción del usuario no se compila hoy. Mientras tanto queda la secuencia de prueba lista (qw32: carpeta hi → archivo a → texto hi → tecla 9E u 8E).

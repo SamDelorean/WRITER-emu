@@ -156,3 +156,10 @@ Desde la lista F1–F8, con R6C1 y R4C15 mantenidas:
 - Desde el menú de carpeta (qw24, chord como tecla #9 tras crear la carpeta): sin efecto visible en 25 frames (sigue "K = Keyboarding / N = New File").
 - Diff de SRAM H vs T: solo cambian bytes de pila y el código de la última tecla (0x48 'H' vs 0x54 'T'); User DB (FFE00) no cambia respecto a la creación de carpeta. No hay ajuste persistente detectado.
 - Conclusión provisional: +H (447D, Writing Helpers) y +T (45A7, Writing Tips) no abren pantalla propia en estas condiciones; pueden ser interruptores sin retroalimentación visible o necesitar otro contexto (editor de texto). Sin confirmar. En cambio +C (hora) y +K (leyenda de teclado) sí funcionan desde la lista (ver ronda anterior).
+
+## Decimoquinta ronda: Utilities (qw25, R6C1+FE desde el menú de carpeta)
+
+- R6C1+FE abre "Utilities" con dos opciones: `>Auto-Thesaurus Editor` (cursor `>` por defecto) y `Writing Checklist Editor`.
+- Return → "Auto-Thesaurus Bad Word List / Word List Empty / A = Add".
+- Las letras C o A en el menú Utilities lo cierran y vuelven al menú de carpeta ("K = Keyboarding / N = New File"); no seleccionan opción.
+- Pendiente: llegar a "Writing Checklist Editor" requiere mover el cursor (tecla de flecha abajo, celda aún sin identificar en la matriz) o su propia tecla de acceso.

@@ -176,3 +176,11 @@ Desde la lista F1–F8, con R6C1 y R4C15 mantenidas:
 - **Auto-Thesaurus Editor:** Return → lista de "Bad Words"; `A` → pantalla "Add Bad Word [ ]". Tras escribir `hi` + Return vuelve a la lista con `>hi` y las opciones `A = Add / E = Edit / D = Delete`.
 - **Writing Checklist Editor (FD, Return):** `A` → "Title of New Checklist / New : [ ]". Tras `hi` + Return abre una pantalla vacía con cursor (editor de los elementos del checklist).
 - **SRAM:** el volcado se tomó sin apagar; solo se ven búferes de edición y la pila (C4xxx–CDxxx), sin bloque persistente nuevo en FF000–FFDFF. Los datos se confirman al apagar (igual que los archivos), así que el formato de la lista de palabras / checklists requiere repetir con apagado y encendido (pendiente).
+
+## Decimoctava ronda: lista de palabras Auto-Thesaurus persistente (qw28)
+
+Secuencia: Utilities → Auto-Thesaurus → A → `hi` → Return → apagar/encender → CA (abre la carpeta normalmente).
+- Aparece un bloque nuevo 3C5A en **FF800** con nombre **"AT User List"** (len 0x46 = 0x40 de cabecera + 6; la palabra `hi` queda en +0x40 = FF840, precedida en +0x3E por 4 bytes `91 b6 2a 30`, posible checksum/ID).
+- Es el mismo mecanismo que un archivo de texto (cabecera 3C5A, nombre en +0x1D). Como en los archivos, se confirma al apagar.
+- El bloque de datos del usuario (FFE00) no cambia; la lista de palabras es independiente de la carpeta.
+- **Writing Checklist (CL3):** la prueba con apagado no terminó limpia (la secuencia de apagado coincidió con la pantalla "No Checklists / A = Add"); el bloque de checklists queda sin confirmar.

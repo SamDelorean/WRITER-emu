@@ -82,21 +82,22 @@ Corrige la nota anterior: 9B no es Spell Check, es Thesaurus (la leyenda AS2K es
 
 Sin efecto visible en el editor con texto "hi" (qw33): CD (R4C2), C8 (R4C7), C7 (R4C8), E7, FF (R7C0), FA (R7C5), F9 (R7C6). Probablemente Pause, Home, End, PgUp, PgDn, Del y flechas; sin asignar una a una.
 
-## Teclas de cursor (qw34/qw35, 2026-12-02)
+## Teclas de cursor (qw34/qw35/qw36, 2026-12-02) - CERRADO
 
-Prueba: archivo con 4 líneas "hi", tecla X y luego un marcador "a". qw34 parte del final del texto; qw35 parte del inicio (tras C8).
+Pruebas con texto de 4 y 7 líneas (letras distintas por línea) y un marcador tras la tecla. El LCD redibuja solo desde la línea del cursor hacia abajo, así que la posición se deduce del marcador y de las líneas visibles.
 
-| Código | Celda | Efecto observado |
-|---|---|---|
-| FD | R7C2 | **↓** (desde el inicio: la "a" cae en el inicio de la línea 2) |
-| FF | R7C0 | **→** (desde el inicio: "hai") |
-| CD | R4C2 | **Del** (borra el carácter bajo el cursor: "ai") |
-| C7 | R4C8 | **Home** (inicio de línea: "ahi" en la línea 4) |
-| 97 | R1C8 | **End** (fin de línea: "hia") |
-| C8 | R4C7 | **Inicio del documento** (desde el final salta a la línea 1, col 0) |
-| 98 | R1C7 | Sube varias líneas conservando columna (desde la línea 4 a la 1): **PgUp** (probable) |
-| E7, FA, F9, F7, AD | R?? | Sin efecto en inicio ni en final del texto: sin función de cursor sin modificador |
+| Código | Celda | Función | Evidencia |
+|---|---|---|---|
+| E7 | R7C? | **↑** | qw34: desde el final de 4 líneas la "a" cae en la línea 3; sin efecto en la línea 1 |
+| FD | R7C2 | **↓** | qw35: desde el inicio la "a" cae en la línea 2 |
+| F7 | R7C8 | **←** | qw34: "hai" en la línea 4; sin efecto al inicio |
+| FF | R7C0 | **→** | qw35: "hai"; sin efecto al final |
+| C7 | R4C8 | **Home** (inicio de línea) | "hs" al final de 7 líneas |
+| 97 | R1C8 | **End** (fin de línea) | "hia" desde el inicio; sin efecto al final |
+| C8 | R4C7 | **PgUp** (sube 3 líneas, col 0) | qw36: de la línea 7 a la 4; qw35: de la 4 a la 1 |
+| 98 | R1C7 | **PgDn** (baja 3 líneas) | qw36: de la línea 4 a la 7; sin efecto en la última línea |
+| CD | R4C2 | **Del** | "ai" al borrar la "h" |
 
-Notas:
-- En qw34 FD, desde el final, dejó la "a" en la línea 3 y la pantalla dejó de mostrar la 4.ª línea; no concuerda con ↓ (en qw35 sí). Pendiente de repetir con más líneas.
-- Faltan por ubicar ← y ↑, PgDn, Home/End de documento, Pause: las teclas sin efecto pueden requerir modificador (las tablas tienen variantes mod 08 para C7 y 97).
+Sin función en el editor sin modificador (ni al inicio, ni al final, ni a mitad del texto): F9, FA (parcial) y AD. Probables: Pause y teclas con acorde. F8 (código) se encamina al apagado como A7.
+
+Correcciones: la entrada anterior que daba a 98 como PgUp y a C8 como inicio de documento era un artefacto del redibujado parcial del LCD. Las entradas de leyenda AS2K quedan solo como referencia.

@@ -101,3 +101,18 @@ Pruebas con texto de 4 y 7 líneas (letras distintas por línea) y un marcador t
 Sin función en el editor sin modificador (ni al inicio, ni al final, ni a mitad del texto): F9, FA (parcial) y AD. Probables: Pause y teclas con acorde. F8 (código) se encamina al apagado como A7.
 
 Correcciones: la entrada anterior que daba a 98 como PgUp y a C8 como inicio de documento era un artefacto del redibujado parcial del LCD. Las entradas de leyenda AS2K quedan solo como referencia.
+
+## Modificadores (qw37/qw38, 2026-12-02)
+
+Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y luego la misma tecla sin modificador; también pulsación suelta antes de la tecla.
+
+| Celda | Con letras (a, c) | Con dígitos (1, 2) | Asignación |
+|---|---|---|---|
+| R2C9 | mayúsculas ("hiACa") | "!@" | **Shift** |
+| R5C9 | idéntico a R2C9 | idéntico | **Shift** (el otro; cuál es izquierdo y cuál derecho no se distingue en el emulador) |
+| R4C15 | idéntico a R2C9 | idéntico | comporta como Shift al mantenerla; **Caps Lock u Option** sin decidir (en acordes con R6C1 abre las pantallas ocultas de hora y leyenda) |
+| R3C7 | no escribe nada | no escribe nada | **Ctrl** (comandos, sin carácter) |
+| R6C1 | no escribe nada | "Assignment Number #1" (cadena asignada) | **Alt** (da otros caracteres/cadenas; con Apps. abre Utilities; acordes del menú de carpeta) |
+
+- Una pulsación suelta (tap) de cualquiera de las cinco celdas no cambia el texto siguiente: Caps Lock no se enclava con un tap en el emulador, así que el estado de Caps habrá que revisarlo con la leyenda de pantalla o con prueba de enclavamiento largo.
+- Pendiente: decidir Caps Lock vs Option para R4C15, Pause (FA/F9/AD/F8) y cuál Shift es izquierdo/derecho.

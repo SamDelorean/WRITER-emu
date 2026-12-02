@@ -44,3 +44,18 @@ Siguiente: reabrir F1 (menu de la carpeta con archivo), borrar, password.
 ## Sexta ronda: reabrir/borrar (qw10 E1/E2) - sin resultado util
 
 Tras R2C8 el equipo muestra "Powering Down..." y no atiende teclas hasta que aparece la lista F1-F8 (mas de ~4 teclas a 22 frames). Las teclas CA y D enviadas durante ese lapso se ignoraron. Reintento con ~7 teclas de relleno (R6C1) antes de CA. Dato util: la lista F1-F8 aparece sola sin reiniciar tras salir del editor.
+
+## Septima ronda: buscando "Delete File" (qw13 / qw14)
+
+ROM: el manual embebido dice "clear the Journal using the Delete File key" (C0CAF4), es decir hay una tecla dedicada. Cadenas: Delete File C0F74, Delete Folder C12A4 (con WARNING), System Memory C19FC (Free RAM / Free Files), Enter Grade/Class y Enter Password cerca de C1D2A. Direccion logica = 0x3000 + (archivo - 0xC0000).
+
+Tablas de despacho de teclas por pantalla (entradas de 4 bytes: codigo, byte de flags, handler16; terminan en 00 00):
+- Lista F1-F8 (C0253): F8/A7 -> 32FE (mismo handler), 1B -> 3302, 9F -> 3231 (menu QuickWrite), CA,C5,D5,E5,EB,E3,D4,C4 = F1..F8.
+- Todas las tablas de pantalla ligan F8 y A7 al mismo handler y ESC (1B) a otro: confirmacion estatica de que A7 y F8 son la misma funcion.
+- Pantalla de la carpeta (C1D82): F8/A7 -> 4F4A, ESC -> 4F4E, y 'T' (0x54) con flags 04 -> 4D95, que llama a Delete File (3E89). Es el unico llamador de Delete File en la ROM de aplicaciones.
+- C18DD: E7, FD, F7, FF (flechas) y 0D (Return): navegacion de lista.
+- Y/N: C0FDE y C13xx (59/79/4E/6E).
+
+Pruebas (menu de la carpeta, archivo ">a", tras apagar/encender): teclas 97, 98, 9B, AD, C8 y Return -> sin efecto. T (R5C14) con R6C1 mantenida -> sin efecto. Con R3C7 o R5C9 mantenidas desde el inicio la pantalla queda en blanco tras reencender (el modificador mantenido altera el arranque), asi que no concluyente.
+
+Pendiente: entender la semantica del byte de flags (04) en las tablas, probar T mayuscula (shift solo en esa pulsacion), 'Free Files/System Memory'.

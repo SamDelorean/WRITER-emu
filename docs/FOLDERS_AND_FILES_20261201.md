@@ -149,3 +149,10 @@ Desde la lista F1–F8, con R6C1 y R4C15 mantenidas:
 - **+C (R2C10)** → pantalla de ajuste de hora: "5:29:47 AM  Dec 25, 2041 / Arrows to Adjust Time, ENTER When Done" (el valor es el RTC del emulador, no relevante).
 - **+K (R3C12)** → handler 3731 = pantalla de ayuda con el rótulo de teclas: `ESC F1…F8 DEL THS SPL / QCK PAU S2C S2P ON / B N M < > ? SFT / CTL ALT → SPC APP INS DEL <- V ->`. Es una leyenda del teclado (útil como referencia de las etiquetas físicas).
 - Scripts en Vontar: run_qw22.sh, snap/qw5c.lua (añade WRITER_MOD2 con la misma ventana MODT/MODE).
+
+## Decimocuarta ronda: R6C1+R4C15+H / +T (qw23, qw24)
+
+- Desde la lista F1–F8 (qw23): sin efecto visible (la lista no cambia).
+- Desde el menú de carpeta (qw24, chord como tecla #9 tras crear la carpeta): sin efecto visible en 25 frames (sigue "K = Keyboarding / N = New File").
+- Diff de SRAM H vs T: solo cambian bytes de pila y el código de la última tecla (0x48 'H' vs 0x54 'T'); User DB (FFE00) no cambia respecto a la creación de carpeta. No hay ajuste persistente detectado.
+- Conclusión provisional: +H (447D, Writing Helpers) y +T (45A7, Writing Tips) no abren pantalla propia en estas condiciones; pueden ser interruptores sin retroalimentación visible o necesitar otro contexto (editor de texto). Sin confirmar. En cambio +C (hora) y +K (leyenda de teclado) sí funcionan desde la lista (ver ronda anterior).

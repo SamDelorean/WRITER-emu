@@ -68,13 +68,16 @@ Conclusión: **9E y 8E son las dos teclas Send** (Send to Computer / Send to Pri
 writer.cpp no tiene hoy ninguna captura de la salida serie/IR/impresora (ni variable de entorno equivalente a las de AS2K). Para establecer el mecanismo como en AS2K hace falta un gancho en el emulador (TX de ASCI0/ASCI1 y, si aplica, el puerto de impresora) que vuelque los bytes a un archivo durante "Sending Data". Eso exige recompilar el binario de Vontar y por instrucción del usuario no se compila hoy. Mientras tanto queda la secuencia de prueba lista (qw32: carpeta hi → archivo a → texto hi → tecla 9E u 8E).
 
 
-## Teclas de revisión ortográfica (registro 2026-12-02)
+## Teclas Thesaurus / Spell Check / Score / Send (cerrado 2026-12-02, qw33)
 
-| Código | Celda | Evidencia | Estado |
+| Código | Celda | Función | Evidencia |
 |---|---|---|---|
-| 9D | R1C2 | Observada en emulador: muestra "Checking..." (revisión ortográfica) | Spell Check (confirmada por comportamiento) |
-| 9B | R1C4 | Leyenda AS2K (KEYBOARD_PHYSICAL_LEGENDS_VIA_AS2K_20261201.tsv): "SpellCheck"; no probada en el Writer | Candidata a Spell Check/Thesaurus, sin confirmar |
+| 9D | R1C2 | **Spell Check** | "Checking..." |
+| 9B | R1C4 | **Thesaurus** | con "hi" en el editor: "No Suggestions - Press Esc to Exit Or Try Again Using the Root Word" |
+| CF | R4C0 | **Score** (iScore) | "Good job! Your iScore is 0.0 / Add figurative language to improve your writing. Esc=Exit Enter=More Info" |
+| 9E | R1C1 | **Send to Computer** | ver SEND_KEYS_CAPTURE_DESIGN_20261202.md (salida cruda, solo CR) |
+| 8E | R0C1 | **Send to Printer** | idem (CR+LF, paginación, FF) |
 
-- Ninguna de las dos aparece en la tabla de teclas del editor (archivo C3B55..), así que la gestionan otras rutinas (el handler genérico 0D9A las pasa como código).
-- En la fila superior física hay dos teclas contiguas, Thesaurus y Spell Check: una es 9D y la otra 9B. Falta probar 9B en el emulador (qw con la tecla R1C4) para asignar cuál es Thesaurus y cuál Spell Check.
-- Teclas Send registradas: 9E = Send to Computer, 8E = Send to Printer (ver SEND_KEYS_CAPTURE_DESIGN_20261202.md).
+Corrige la nota anterior: 9B no es Spell Check, es Thesaurus (la leyenda AS2K estaba equivocada para esa celda).
+
+Sin efecto visible en el editor con texto "hi" (qw33): CD (R4C2), C8 (R4C7), C7 (R4C8), E7, FF (R7C0), FA (R7C5), F9 (R7C6). Probablemente Pause, Home, End, PgUp, PgDn, Del y flechas; sin asignar una a una.

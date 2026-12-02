@@ -85,3 +85,17 @@ Tabla de teclas del menu de carpeta (ROM C1E8E, `call 554D` seguido de tabla inl
 | R6C1+R4C15 + T | Automatic Writing Tips Enabled/Disabled | 45A7 |
 
 Prueba: en la carpeta "hi" con el archivo "a": CB -> pantalla "Delete File / File : a / Are You Sure (Y/N)?"; Y (R5C13) -> el archivo desaparece de la lista del menu (queda solo "hi" y K/N). El bloque 3C5A de FF800 sigue intacto en el volcado inmediato (len 0x42): el borrado actua primero sobre el directorio y no limpia el bloque (se vera si se reutiliza/compacta al siguiente guardado). Confianza: alta en la funcion de CB y en la tabla; media en cuando se libera la SRAM.
+
+## Novena ronda: acordes con R6C1 en el menu de carpeta (qw16) - CONFIRMADOS
+
+Causa del fallo de qw14: snap/qw5.lua pulsa WRITER_MOD en frames fijos 1400-1695 y los rellenos R6C1 (press/release a +12) soltaban el modificador antes de la tecla de prueba. Con snap/qw5b.lua (WRITER_MODT/WRITER_MODE: R6C1 solo de 1495 a 1530, tecla de prueba #22 en ~1510) los acordes funcionan:
+
+| Acorde | Pantalla observada |
+|---|---|
+| R6C1 + D (R3C10) | "Delete Folder 1? (Y/N)?" |
+| R6C1 + P (R0C3) | "Enter New Folder Password / Password : [ ] / Verify : [ ]" (dos entradas: clave y verificacion) |
+| R6C1 + F (R3C14) | "Folder 1 / Folder Name : hi / New Folder Name : [ ]"; Return -> encadena "Student Name : a / New Student Name" (edicion de los datos de la carpeta en cadena) |
+| R6C1 + T (R5C14) | "Folder 1 / Teacher Name : s / New Teacher Name : [ ]" (solo profesor) |
+| R6C1 + I (R0C12) | "Set IR Delay / Current Delay : 0 / New Delay : [ ]" (parametro de software; el equipo no tiene IR, no relevante para el emulador) |
+
+El modificador R6C1 (bit2 de D088) es la tecla de "funcion de carpeta". Pendiente: acordes R6C1+R4C15 (+C hora, +H Writing Helpers, +T Writing Tips), FE (Applications/Utilities, posible via a System Memory), confirmar que Y borra la carpeta y limpia sus bloques, y capacidad.

@@ -80,3 +80,6 @@ Script Lua en snap/ (p.ej. qw33.lua) con el depurador de MAME ya incluido: `-deb
 - 9E → 700 bytes, fin de línea CR, sin relleno: **Send to Computer**. 8E → 807 bytes, CR LF, líneas en blanco de relleno de página y Form Feed (0x0C): **Send to Printer**. Pares L/L^AA: 700/700 y 807/807 válidos.
 - Texto "hi" localizado en ambos tras la cabecera. Detalle completo y archivos de datos en docs/SEND_IR_PROTOCOL_20261202.md y docs/captures/.
 - El 0xFD de la primera captura era artefacto de trama truncada.
+
+## 11. Medio físico de Send: LED1 (resuelto con la continuidad medida)
+/RTS0 (Z180 pin 45) → R22 → base de Q2 (PNP) → LED1 (ver WRITER_RE_06 §7 en Drive). Send sale por el LED, no por J1. Detalle y polaridad en SEND_IR_PROTOCOL_20261202.md §1.

@@ -6,8 +6,12 @@ Estado de confianza: la codificación está VERIFICADA en el emulador (174/174 p
 las magnitudes de tiempo y frecuencia salen del emulador y deben confirmarse con osciloscopio en el equipo real.
 
 ## 1. Capa física
-- Señal: línea **RTS0** del Z8S180 (bit 4 del registro CNTLA0, puerto 00h). Se maneja por software (bit-banging);
-  no usa el UART (TDR0). Termina en el LED/puerto J1 (según el análisis de hardware: solo transmisión).
+- Señal: línea **/RTS0** del Z8S180 (pin 45; bit 4 del registro CNTLA0, puerto 00h). Se maneja por software (bit-banging);
+  no usa el UART (TDR0).
+- **Medio físico: LED1 (óptico), NO el conector J1.** Continuidad medida (WRITER_RE_06, §6–7): /RTS0 (pin 45) → R22 (1 kΩ) → base de Q2
+  (SOT-89 "P2", PNP de lado alto; R21 100 kΩ a +5 V mantiene el transistor apagado) → colector → R17‖R18 (≈50 Ω) → ánodo de LED1, cátodo a GND.
+  Es decir: **/RTS0 bajo = LED encendido; /RTS0 alto = LED apagado** (polaridad deducida del tipo de transistor, no medida con osciloscopio).
+- J1 (RJ 6 pines) no lleva la señal Send: su pin 3 es entrada (→ RXA0 vía inversor U20 y → RB2 del PIC) y su pin 4 sale de Q3 con TXA0 (UART0).
 - Estado en reposo: RTS0 = 1 (alto), sin portadora.
 - **Portadora**: para enviar un "0" el firmware conmuta RTS0 alto/bajo en un bucle de 31 iteraciones
   (`0664`: `OUT0 (00h),A ; OUT0 (00h),A ; ... OUT0 (00h),E`, A = RTS0 bajo, E = RTS0 alto).
@@ -74,8 +78,9 @@ Aclaración: el 0xFD visto al final de la primera captura corta (34 s) era un ar
 - Algoritmo sugerido: esperar ráfaga → ese es el arranque → muestrear cada 1.677 ms a +0.5, +1.5, ... +8.5 unidades (D0..D7,
   nivel "ráfaga presente" = 0) → comprobar stop (reposo) → emparejar L y L^AA.
 - Tolerancia de tiempo: la unidad es ±0.5 % (reloj del emisor), sobra con el oscilador interno del ATtiny recalibrado.
-- Polaridad física (LED activo en bajo/alto, qué nivel de RTS0 enciende el LED) no verificada; la lógica anterior
-  es sobre el nivel de la señal, no sobre la luz.
+- Lo que ve el receptor es la luz de LED1: durante un bit "0" el LED parpadea a ≈19.2 kHz (promedio ≈ medio brillo, ciclo ≈50 %);
+  durante un bit "1" queda apagado. La luz es la portadora ON/OFF: el detector de envolvente entrega nivel alto = bit 0.
+- Falta confirmar con la hoja de LED1 si emite IR o visible (el análisis lo llama "indicador"); si es visible, el receptor puede usar fototransistor normal.
 
 ## 6. Cómo reproducir la captura
 1. Binario writerdiag con `WRITER_SEND_EDGES=<archivo>` (commit 872de83 en adelante).

@@ -198,3 +198,9 @@ Con el checklist `hi` creado y la lista `>hi / A = Add / T = Title / D = Delete`
 - ESC (R6C6) dos o tres veces y luego F8 (R7C7): la pantalla no cambia, el editor no se cierra y no hay apagado ("Powering Down..." no aparece). Las pantallas finales de CL6 y CL7 son iguales a la de qw29.
 - Misma conducta que con A7 (R2C8) en qw29: en esta lista, ESC, A7 y el código F8 no hacen nada; en Auto-Thesaurus (qw28) A7 sí apagó.
 - Por tanto no se ha podido confirmar el commit del bloque "Writing Checklists" ni localizar el checklist de usuario en SRAM. Pendiente: abrir el checklist con Return sobre `>hi` y probar la salida desde ahí.
+
+## Vigésima primera ronda: salida del Writing Checklist Editor (qw31) — hilo cerrado sin resultado
+
+- Return sobre `>hi` no abre el checklist (la lista sigue igual); ESC (R6C6) y A7 (R2C8), solos o en secuencia, tampoco cierran la lista ni apagan. Las pantallas finales de CL8 y CL9 son idénticas a las de qw29/qw30.
+- Resultado: dentro de la lista del Writing Checklist Editor no se encontró en estas pruebas ninguna tecla de salida (probadas: ESC, A7, F8 R7C7, Return). En cambio Auto-Thesaurus sí apaga con A7 (qw28), y el bloque persistente "AT User List" sí quedó en FF800.
+- Estado: formato persistente de los checklists de usuario sin confirmar. Lo comprobado es solo la copia en RAM de los checklists de fábrica (FEE00–FF9FF, bloque "Writing Checklists"). Se cierra este hilo; se retomaría con una tecla de salida distinta (p. ej. otras teclas especiales aún sin asignar) o con el depurador.

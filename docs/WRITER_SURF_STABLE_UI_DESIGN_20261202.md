@@ -20,12 +20,16 @@ Decisión del usuario: no se inicia el trabajo hasta que Surf esté en línea. E
 Fuera de los botones (existen como teclas y se usan con el teclado del anfitrión): letras, dígitos, flechas, Home/End, PgUp/PgDn, Del, Enter, Shift/Caps/Ctrl/Alt. Power queda en el menú Máquina.
 Teclado del anfitrión → matriz Writer con la tabla completa (letras/dígitos ya mapeados por celda).
 
-**Menús adaptados (solo funciones conocidas):**
-- Archivo: Abrir ROM, Captura de pantalla (PNG), Grabación (MP4), Salir.
-- Máquina: Reiniciar, **Master Reset…**, Apagar (tecla Power).
-- Salida: PC conectado (→ guarda TXT al terminar el envío 9E), Impresora (→ PDF al terminar 8E), actividad IR (últimos 64 bytes y total; opcional).
-- Ver: escalas, pantalla completa. Configuración: rutas de trabajo. Ayuda: atajos, acerca de "Writer Emulator".
-(No se copian los menús de bootstrap/DictROM/payload de AS2K: no aplican a Writer.)
+**Principio (decisión del usuario 2026-12-02): visualización y menús lo más parecidos posible a AS2K.** Se conserva el código de `as2k_ui.py` y solo cambia lo que no aplica a Writer:
+- Misma ventana: cabecera de identidad con estado PC / IR / impresora, marco hundido con el LCD en la misma paleta de dos colores y la misma escala (100/200/300 %, pantalla completa), línea de actividad IR (últimos 64 bytes en hex y total), las dos filas de botones debajo, misma barra de menús en modo normal y pantalla completa, mismos diálogos, textos en español.
+- Mismo orden y etiquetas de menús:
+  - **Archivo**: Abrir ROM…, Captura de pantalla… (PNG), Iniciar grabación / Detener y guardar… (MP4 sin audio), Salir. (Se omiten Abrir DictROM y Bootstrap/payload: no existen en Writer.)
+  - **Máquina**: Reiniciar Writer (en lugar de "Reiniciar AlphaSmart"), **Master Reset…** (nuevo, §3), separador, PC conectado, Impresora conectada, Infrarrojo activo (casillas, igual que AS2K).
+  - **Ver**: 100 %, 200 %, 300 %, Pantalla completa.
+  - **Configuración**: Mostrar rutas de trabajo.
+  - **Ayuda**: Atajos de teclado…, Acerca de Writer Emulator.
+- Comportamiento de salida idéntico: PC conectado → al cerrar la sesión se ofrece guardar el texto como .txt; Impresora conectada → al completar el trabajo se ofrece "Guardar como PDF"; IR → actividad en la línea de estado.
+- Diferencias inevitables: tamaño/proporción del LCD (HD44780 40×4 en lugar de 240×36; confirmar formato del volcado antes de adaptar el dibujo) y la rotulación de los botones.
 
 ## 3. Menú Master Reset con contraseña superpuesta
 - Función: Máquina → **Master Reset…** muestra la contraseña **ACE135** (confirmada por captura real, docs/ACE135_REAL_PASSWORD_ENTRY_CONFIRMED_20261128.md) para que el usuario la teclee.

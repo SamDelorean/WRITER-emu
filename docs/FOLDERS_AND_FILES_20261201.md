@@ -170,3 +170,9 @@ Desde la lista F1–F8, con R6C1 y R4C15 mantenidas:
 - Códigos especiales por celda (extracto): R7C0=FF, R7C1=FE (Applications), R7C2=FD, R7C5=FA, R7C6=F9, R7C7=F8 (apagado), R7C8=F7, R4C4=CB (Delete File), R2C4=0D (Return), R6C6=1B (ESC), R2C8=A7 (apagado).
 - **En Utilities (R6C1+FE):** FD (R7C2) = flecha abajo: mueve el cursor `>` a "Writing Checklist Editor"; Return → "Writing Checklist Editor / No Checklists / A = Add". FF, FA, F9 y F7 cierran Utilities y vuelven al menú de carpeta.
 - Con esto quedan accesibles ambos editores: Auto-Thesaurus (Return) y Writing Checklist (FD + Return).
+
+## Decimoséptima ronda: "A = Add" en Utilities (qw27)
+
+- **Auto-Thesaurus Editor:** Return → lista de "Bad Words"; `A` → pantalla "Add Bad Word [ ]". Tras escribir `hi` + Return vuelve a la lista con `>hi` y las opciones `A = Add / E = Edit / D = Delete`.
+- **Writing Checklist Editor (FD, Return):** `A` → "Title of New Checklist / New : [ ]". Tras `hi` + Return abre una pantalla vacía con cursor (editor de los elementos del checklist).
+- **SRAM:** el volcado se tomó sin apagar; solo se ven búferes de edición y la pila (C4xxx–CDxxx), sin bloque persistente nuevo en FF000–FFDFF. Los datos se confirman al apagar (igual que los archivos), así que el formato de la lista de palabras / checklists requiere repetir con apagado y encendido (pendiente).

@@ -116,3 +116,8 @@ Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y 
 
 - Una pulsación suelta (tap) de cualquiera de las cinco celdas no cambia el texto siguiente: Caps Lock no se enclava con un tap en el emulador, así que el estado de Caps habrá que revisarlo con la leyenda de pantalla o con prueba de enclavamiento largo.
 - Pendiente: decidir Caps Lock vs Option para R4C15, Pause (FA/F9/AD/F8) y cuál Shift es izquierdo/derecho.
+
+## qw39: códigos sin asignar (F8, AD, FA, F9) — 2026-12-02
+- F8 = **Power Off** ("Powering Down..." en el editor, luego vuelve al menú de archivos). Pendiente: celda física.
+- AD, FA, F9: sin efecto visible; las 'a' siguientes salen minúsculas ("hiaa"). Ninguno es Caps Lock por tap.
+- Caps Lock sigue sin localizar: taps de R2C9, R5C9, R4C15 y estos 3 códigos no enclavan. Siguiente (sin compilar): hold largo de R4C15 antes de la tecla, y revisar en la ROM del editor la lógica de D088 / handler 0D9A.

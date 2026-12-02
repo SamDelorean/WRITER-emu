@@ -142,3 +142,10 @@ Secuencia: carpeta `hi` → N, `a`, texto `hi` → ESC (guarda y vuelve al menú
 - SRAM: un bloque 3C5A por archivo, separados 0x200: `a` en FF800 (len 0x42, "EDITOR", nombre en +0x1D, texto en +0x40 = `hi`) y `p` en FF600 (texto `qq`). El siguiente bloque se asigna a una dirección menor.
 - Cada cabecera lleva un par de bytes distinto en +0x2E/+0x2F (`63 fc` en `a`, `66 0b` en `p`), posible checksum/identificador (sin decodificar).
 - El enlace entre archivos no está en un puntero visible dentro del bloque: el directorio vive en User DB (FFE00).
+
+## Decimotercera ronda: acordes R6C1+R4C15 (qw22, con WRITER_MOD2 en snap/qw5c.lua)
+
+Desde la lista F1–F8, con R6C1 y R4C15 mantenidas:
+- **+C (R2C10)** → pantalla de ajuste de hora: "5:29:47 AM  Dec 25, 2041 / Arrows to Adjust Time, ENTER When Done" (el valor es el RTC del emulador, no relevante).
+- **+K (R3C12)** → handler 3731 = pantalla de ayuda con el rótulo de teclas: `ESC F1…F8 DEL THS SPL / QCK PAU S2C S2P ON / B N M < > ? SFT / CTL ALT → SPC APP INS DEL <- V ->`. Es una leyenda del teclado (útil como referencia de las etiquetas físicas).
+- Scripts en Vontar: run_qw22.sh, snap/qw5c.lua (añade WRITER_MOD2 con la misma ventana MODT/MODE).

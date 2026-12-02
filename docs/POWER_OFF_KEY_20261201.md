@@ -24,3 +24,5 @@ Nota: el equipo reenciende solo en el emulador (Welcome Ver 3.70) tras ~4 teclas
 
 ## Reabrir archivo (qw11)
 Tras el rearranque: F1 muestra el menu de la carpeta con la lista de archivos (`>a` a la izquierda) y `K = Keyboarding / N = New File`. Return abre el archivo "a" en el editor con el texto "hi" intacto: **los archivos persisten tras apagado**. La tecla D (R3C10) en ese menu no tuvo efecto visible (no borra desde ahi); "Delete File/Folder" estara en otra pantalla.
+
+> Nota 2026-12-02: con las fotos del teclado se confirma que la única tecla On/Off es A7. El código F8 (R7C7) no es la tecla Folder8 (C4); es otra tecla por identificar. Ver KEYBOARD_PHYSICAL_MAP_20261202.md.

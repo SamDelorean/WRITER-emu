@@ -59,3 +59,29 @@ Tablas de despacho de teclas por pantalla (entradas de 4 bytes: codigo, byte de 
 Pruebas (menu de la carpeta, archivo ">a", tras apagar/encender): teclas 97, 98, 9B, AD, C8 y Return -> sin efecto. T (R5C14) con R6C1 mantenida -> sin efecto. Con R3C7 o R5C9 mantenidas desde el inicio la pantalla queda en blanco tras reencender (el modificador mantenido altera el arranque), asi que no concluyente.
 
 Pendiente: entender la semantica del byte de flags (04) en las tablas, probar T mayuscula (shift solo en esa pulsacion), 'Free Files/System Memory'.
+
+## Octava ronda: mapa completo del menu de carpeta y borrado (qw15) - CONFIRMADO
+
+Tabla de teclas del menu de carpeta (ROM C1E8E, `call 554D` seguido de tabla inline; cada entrada = palabra 16 bit [flags<<8 | codigo] -> handler; flags = (D088 & 0x1C), es decir modificadores bit2=R6C1, bit3=R3C7, bit4=R4C15; las letras con modificador activo llegan en mayuscula):
+
+| Entrada | Accion | Handler/ROM |
+|---|---|---|
+| F8, A7 | apagar (misma funcion) | 4F4A |
+| 1B (ESC) | salir/atras | 4F4E |
+| **CB (celda R4C4)** | **Delete File** ("File : x / Are You Sure (Y/N)?") | 3F9C |
+| 0D (Return) | abrir archivo seleccionado ("Unable to Edit Selected File" si falla) | 4C56 |
+| n / N | Name Your New File | 4630 |
+| k / K | Keyboarding (KEYINS) | 3E.. |
+| 9F | Edit Quickwrite File ("Select F1 to F8") | 3231 |
+| FE | Applications / Utilities | 3BCF |
+| R6C1 + D | Delete Folder (WARNING, Y/N) | 4323 |
+| R6C1 + F | renombrar carpeta | 40FF |
+| R6C1 + N | editar Student Name | 4196 |
+| R6C1 + T | editar Teacher Name | 4235 |
+| R6C1 + P | Folder Password (Enter / New) | 3D1B |
+| R6C1 + I | Set IR Delay | 405F |
+| R6C1+R4C15 + C | ajustar hora ("Arrows to Adjust Time, ENTER") | 4807 |
+| R6C1+R4C15 + H | Enable Writing Helpers (Y/N) | 447D |
+| R6C1+R4C15 + T | Automatic Writing Tips Enabled/Disabled | 45A7 |
+
+Prueba: en la carpeta "hi" con el archivo "a": CB -> pantalla "Delete File / File : a / Are You Sure (Y/N)?"; Y (R5C13) -> el archivo desaparece de la lista del menu (queda solo "hi" y K/N). El bloque 3C5A de FF800 sigue intacto en el volcado inmediato (len 0x42): el borrado actua primero sobre el directorio y no limpia el bloque (se vera si se reutiliza/compacta al siguiente guardado). Confianza: alta en la funcion de CB y en la tabla; media en cuando se libera la SRAM.

@@ -163,3 +163,10 @@ Desde la lista F1–F8, con R6C1 y R4C15 mantenidas:
 - Return → "Auto-Thesaurus Bad Word List / Word List Empty / A = Add".
 - Las letras C o A en el menú Utilities lo cierran y vuelven al menú de carpeta ("K = Keyboarding / N = New File"); no seleccionan opción.
 - Pendiente: llegar a "Writing Checklist Editor" requiere mover el cursor (tecla de flecha abajo, celda aún sin identificar en la matriz) o su propia tecla de acceso.
+
+## Decimosexta ronda: flecha abajo y Writing Checklist Editor (qw26)
+
+- **Tabla de teclas ROM 0x964 (fórmula corregida):** índice = 15 + 16·R − C; cada entrada son 4 bytes: handler16, normal, shifted (handlers: 0DBC letras, 0D9A/0D94 especiales, 0DA4 dígitos/símbolos, 0D8C espacio). (La fórmula previa "62+64R−4C" era el offset en bytes mal escalado.)
+- Códigos especiales por celda (extracto): R7C0=FF, R7C1=FE (Applications), R7C2=FD, R7C5=FA, R7C6=F9, R7C7=F8 (apagado), R7C8=F7, R4C4=CB (Delete File), R2C4=0D (Return), R6C6=1B (ESC), R2C8=A7 (apagado).
+- **En Utilities (R6C1+FE):** FD (R7C2) = flecha abajo: mueve el cursor `>` a "Writing Checklist Editor"; Return → "Writing Checklist Editor / No Checklists / A = Add". FF, FA, F9 y F7 cierran Utilities y vuelven al menú de carpeta.
+- Con esto quedan accesibles ambos editores: Auto-Thesaurus (Return) y Writing Checklist (FD + Return).

@@ -126,3 +126,4 @@ Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y 
 - ROM: en la tabla 0x964 solo la entrada idx 90 (R5C5) usa el handler 0D8C (`D088 ^= (DE)`, byte 0x20): es el único enclavamiento. Los demás handlers (0D68/0D94/0D9A/0DA4/0DBC) no tocan D088.
 - Prueba CAPS1 (base + R5C5 + a + a): "hiAA" → un tap enclava mayúsculas. CAPS2 (segundo tap desactiva): pendiente de ver.
 - Sin asignar tras esto: Pause y Option (R4C15, shift-like al mantener). Candidatos Pause entre códigos sin efecto: AD (R2C2), F9 (R7C6), FA (R7C5), FE (R7C1).
+- CAPS2 (R5C5, a, R5C5, a, a) → "hiAaa": **R5C5 conmuta** (1er tap activa, 2º desactiva). Caps Lock cerrado.

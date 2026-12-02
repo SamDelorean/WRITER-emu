@@ -75,3 +75,8 @@ Script Lua en snap/ (p.ej. qw33.lua) con el depurador de MAME ya incluido: `-deb
 - ROM 0680: por byte, 1 bit de arranque (portadora ON), 8 bits de datos LSB primero (bit 0 = portadora ON, bit 1 = en reposo/alto), 2 bits de parada en reposo; unidad = 31 bucles de portadora (~32.2 pulsos × 52.08 µs ≈ 1.677 ms). Cada dato L se envía seguido de L^AA.
 - Decodificador: tools/decode_send_ir.py (usa tools/send_edges_lib.py). Resultado qw44 (34 s, envío truncado): 349 tramas, 349 bits de arranque correctos, **174/174 pares con L^L2 == AA**.
 - Contenido recibido al inicio de ambos envíos (9E y 8E, idénticos en este tramo): `20 20 "Student : a"` + espacios (cabecera de la salida). Falta el cuerpo ("hi") y la diferencia 9E/8E; qw45 repite con 120 s.
+
+## 10. Resultado final (qw45, 120 s): Computer vs Printer CONFIRMADOS por captura
+- 9E → 700 bytes, fin de línea CR, sin relleno: **Send to Computer**. 8E → 807 bytes, CR LF, líneas en blanco de relleno de página y Form Feed (0x0C): **Send to Printer**. Pares L/L^AA: 700/700 y 807/807 válidos.
+- Texto "hi" localizado en ambos tras la cabecera. Detalle completo y archivos de datos en docs/SEND_IR_PROTOCOL_20261202.md y docs/captures/.
+- El 0xFD de la primera captura era artefacto de trama truncada.

@@ -120,3 +120,16 @@ Menu de carpeta, FE: con R6C1 (04FE) abre "Utilities" con `Auto-Thesaurus Editor
 Borrar carpeta (qw18 N4): R6C1+D -> "Delete Folder 1? (Y/N)?" -> Y -> "WARNING! Deleting folder will erase all files. Are you sure you want to delete folder? (Y/N)?" -> Y -> lista con "F1 Available". Doble confirmacion.
 
 Capacidad: la RAM libre con 1 carpeta y 1 archivo pequeno es 194.0K y hay 236 entradas de archivo libres (todavia sin determinar el limite por archivo ni como varia al escribir texto largo). Siguiente: escribir ~2000 caracteres y ver el descenso de Free RAM; crear varios archivos para ver Free Files.
+
+## Undécima ronda: contraseña de carpeta (qw20) y capacidad
+
+**Contraseña (R6C1+P):** pide "Password" y "Verify" (se muestra `*` por carácter). Tras apagar/encender y abrir F1 aparece "Enter Password [ ]".
+- Return sin clave (Q1): vuelve a la lista F1–F8 (rechazado).
+- 'a' + Return (Q2): abre el menú de la carpeta (K = Keyboarding / N = New File). La clave funciona.
+
+**Formato en SRAM (User DB, FFE40…):** campos de 17 bytes (16 + NUL):
+- FFE40 carpeta `hi`; FFE51 alumno `a`; FFE62 profesor `s`; FFE84 contraseña `A`.
+- La contraseña se guarda en MAYÚSCULAS (tecleada 'a' → 0x41), es decir, no distingue mayúsculas. Sin cifrar.
+- Solo cambian estos 5 bytes en FFE00–FFFFF respecto al volcado inicial.
+
+**Capacidad (estático, ROM):** no hay límite fijo por archivo; solo avisos de memoria (Free RAM 194.0K, 236 entradas libres).

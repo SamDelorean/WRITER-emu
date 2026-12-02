@@ -132,3 +132,9 @@ Prueba: celda mantenida durante dos teclas (WRITER_MOD con ventana MODT/MODE) y 
 - Sin efecto en el editor (tamaño de PNG 9446–9454, igual al caso "hiaa"; no se vieron las imágenes). Ninguno es Pause/Option visible ahí.
 - Pause sigue sin ubicar: AD, F9, FA, FE no hacen nada en el editor. Probablemente solo actúa durante Send/impresión; se verificará con la captura de Send.
 - Option sigue pendiente (R4C15, hold largo).
+
+## qw42 (prueba A): R4C15 vs Alt vs Shift — 2026-12-02
+- R4C15 mantenida: 'a' → 'A' (igual que Shift R2C9, PNG 9727 vs 9730). No es Alt.
+- Alt R6C1 mantenida: 'a' y '1' no producen carácter visible (otro código/comando).
+- Conclusión: **R4C15 = otro Shift** (tercer bit de shift en la matriz); no hay tecla Option distinta. Modificadores cerrados: Shift (R2C9, R5C9, R4C15), Caps R5C5 (conmuta), Ctrl R3C7, Alt R6C1.
+- Pendiente solo Pause (prueba B: AD/F9/FA/FE durante Send).

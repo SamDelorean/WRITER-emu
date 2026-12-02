@@ -12,12 +12,10 @@ Decisión del usuario: no se inicia el trabajo hasta que Surf esté en línea. E
 
 ## 2. Cambios de la UI para Writer
 **Pantalla:** LCD HD44780 40×4 (el emulador ya vuelca `WRITER_UI_FRAME_FILE`; confirmar formato/tamaño antes de adaptar el dibujo).
-**Dos filas de teclas virtuales (con las posiciones físicas ya cerradas en KEYBOARD_PHYSICAL_MAP_20261202.md):**
-| Fila | Teclas |
-|---|---|
-| 1 (funciones) | Send→Computer (R1C1, código 9E), Send→Printer (R0C1, 8E), Spell Check (R1C2, 9D), Thesaurus (R1C4, 9B), Score (R4C0, CF), Power (R2C8, A7) y las F1…F8 de carpetas/archivos según se confirmen |
-| 2 (edición) | ←, ↑, ↓, → (R7C8, E7, R7C2, R7C0), Home (R4C8), End (R1C8), PgUp (R4C7), PgDn (R1C7), Del (R4C2), Enter (R2C4) |
-| Modificadores (pulsables/sticky) | Shift (R2C9), Caps (R5C5, conmuta), Ctrl (R3C7), Alt (R6C1) |
+**Teclas virtuales (decisión del usuario 2026-12-02): solo las funciones especiales F que no existen como tecla propia en el teclado.**
+Una sola fila: **F1…F8** (ranuras de carpeta/archivo, códigos CA, C5, D5, E5, EB, E3, D4, C4 en las celdas R4C5, R4C10, R5C10, R6C10, R6C4, R6C12, R5C11, R4C11;
+fuente docs/KEYBOARD_FKEYS_20261201.md y KEYBOARD_FKEYS_RESULTS.tsv). Las demás teclas (Send, Spell Check, Thesaurus, Score, flechas, Home/End, PgUp/PgDn, Del, Enter, Shift/Caps/Ctrl/Alt)
+ya existen físicamente y se usan con el teclado del anfitrión; no llevan botón virtual. Pendiente de decidir con el usuario si FE (Premium Apps, R7C1) también lleva botón.
 Teclado del anfitrión → matriz Writer con la tabla completa (letras/dígitos ya mapeados por celda).
 
 **Menús adaptados (solo funciones conocidas):**
@@ -29,9 +27,9 @@ Teclado del anfitrión → matriz Writer con la tabla completa (letras/dígitos 
 
 ## 3. Menú Master Reset con contraseña superpuesta
 - Función: Máquina → **Master Reset…** muestra la contraseña **ACE135** (confirmada por captura real, docs/ACE135_REAL_PASSWORD_ENTRY_CONFIRMED_20261128.md) para que el usuario la teclee.
-- Procedimiento real del firmware: chord **F1+F2** al arrancar → pantalla "Enter Master Reset Password" → teclear A C E 1 3 5 → Enter (R2C4, código 0D).
+- Procedimiento real del firmware (corregido: docs/KEYBOARD_FKEYS_20261201.md): chord **ESC + Z (R6C6 + R2C6)** al arrancar → pantalla "Enter Master Reset Password" → teclear A C E 1 3 5 → Enter (R2C4, código 0D). El nombre "F1+F2" quedó retirado.
 - **Superposición:** texto "Password: ACE135" dibujado por la UI **sobre una esquina de la ventana, fuera de las 4 líneas del LCD** (p. ej. en el margen inferior derecho del marco, con fondo semitransparente) mediante Gtk.Overlay, no escrito en el búfer del LCD; así nunca tapa la zona que hay que leer ni altera la captura de pantalla (opción de ocultarlo en capturas).
-- Se muestra al elegir el menú y se oculta solo al salir de la pantalla de Master Reset o con el menú otra vez. Opción futura: "escribir contraseña automáticamente" (inyección de las 6 teclas).
+- Se muestra al elegir el menú y se oculta solo al salir de la pantalla de Master Reset o con el menú otra vez. Opción futura: "escribir contraseña automáticamente" (inyección de las 6 teclas); el menú también puede aplicar el chord ESC+Z por el usuario.
 - Advertencia en el menú: Master Reset borra la memoria del equipo emulado (SRAM); pedir confirmación.
 
 ## 4. Lo que requiere compilar en el núcleo (WRITER, después de la autorización)

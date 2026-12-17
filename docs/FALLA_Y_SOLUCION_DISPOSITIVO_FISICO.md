@@ -30,3 +30,12 @@ Videos (Drive writerdiag): video_mame_<falla|exito>_<ID>.mp4 (MAME -aviwrite) y 
 ## Videos (Drive writerdiag; Vontar: /mnt/sd/projects/WRITER_INSTRUCTOR/snap/)
 - MAME nativo (-aviwrite, con pantalla inicial): video_mame_falla_20261201_090455.mp4, video_mame_exito_20261201_090455.mp4
 - Por cuadros: video_falla_20261201_090148.mp4, video_exito_20261201_090148.mp4
+
+
+## Confirmación en equipo físico (2026-12-16)
+Prueba confirmada por el usuario directamente en el Writer físico:
+- Mantener **ESC + Z** durante el encendido inicia el procedimiento Master Reset.
+- La contraseña **ACE135** permite continuar con la recuperación.
+- **Resultado: el equipo inicia correctamente.**
+
+Esta prueba confirma físicamente la combinación de recuperación y el arranque correcto posterior. La identificación anterior de F1 + F2 queda descartada. No se atribuye esta confirmación, por sí sola, a una medición eléctrica específica del circuito de selección de bancos ROM.

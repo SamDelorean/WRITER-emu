@@ -121,7 +121,10 @@ class WriterWindow(Gtk.ApplicationWindow):
         self.connect("key-release-event", self._on_host_key_release)
 
         self.core: Optional[subprocess.Popen] = None
-        self.sram_override: Optional[Path] = None
+        # Restore whatever experimental SRAM image (if any) was chosen the
+        # last time this app was open, so reopening it comes back to that
+        # same state instead of silently reverting to the normal memory.
+        self.sram_override: Optional[Path] = b.read_sram_override(b.persistent_state_dir())
         self.recording = False
         self.video_process: Optional[subprocess.Popen] = None
         self.video_tmp: Optional[Path] = None
@@ -437,6 +440,7 @@ class WriterWindow(Gtk.ApplicationWindow):
                        f"{path.name} son {size} bytes; se esperaban 262144 (256 KiB, c0000-fffff).")
             return
         self.sram_override = path
+        b.write_sram_override(b.persistent_state_dir(), path)
         self.status.set_text(f"Cargando {path.name} como SRAM experimental…")
         self._restart_core()
 
@@ -445,6 +449,7 @@ class WriterWindow(Gtk.ApplicationWindow):
             self.status.set_text("Ya se está usando la memoria normal")
             return
         self.sram_override = None
+        b.clear_sram_override(b.persistent_state_dir())
         self.status.set_text("Volviendo a la memoria persistida normal…")
         self._restart_core()
 

@@ -90,6 +90,30 @@ def sram_persist_file(state) -> Path:
     return directory / "sram_c0000.bin"
 
 
+def sram_override_marker(state) -> Path:
+    """Where the chosen experimental-SRAM path is remembered across app
+    relaunches (not just within one running session)."""
+    return Path(state).expanduser().absolute() / "nvram" / "sram_override_path.txt"
+
+
+def read_sram_override(state) -> Path | None:
+    marker = sram_override_marker(state)
+    if not marker.is_file():
+        return None
+    saved = Path(marker.read_text(encoding="utf-8").strip())
+    return saved if saved.is_file() else None
+
+
+def write_sram_override(state, path) -> None:
+    marker = sram_override_marker(state)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(str(Path(path).expanduser().absolute()), encoding="utf-8")
+
+
+def clear_sram_override(state) -> None:
+    sram_override_marker(state).unlink(missing_ok=True)
+
+
 def runtime_environment(state=None, control_file=None, frame_png_file=None,
                         sram_image=None) -> dict:
     env = dict(os.environ)

@@ -1,0 +1,26 @@
+# ROMs and personal data: never commit
+*.rom
+*.ROM
+*.bin
+*.BIN
+*.hex
+*.HEX
+*.zip
+*.7z
+*.nv
+*.nvram
+*.sta
+*.state
+*.trace
+*.log
+*.jsonl
+roms/
+nvram/
+snap/
+captures/
+private/
+out/
+build/
+__pycache__/
+*.pyc
+.DS_Store

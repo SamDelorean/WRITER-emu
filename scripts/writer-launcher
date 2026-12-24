@@ -1,0 +1,8 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Writer Emulator launcher: fix ROMPATH, exec the Python GTK frontend as a
+# package so its "from . import writer_session" relative import resolves.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export WRITER_ROMPATH="${WRITER_ROMPATH:-$ROOT/roms}"
+cd "$ROOT/src" || exit 1
+exec python3 -c "import sys; sys.path.insert(0, '.'); from frontend.writer_ui import main; sys.exit(main())"

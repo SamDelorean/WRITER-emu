@@ -17,7 +17,7 @@ import signal
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("WRITER_EMU_ROOT", str(Path(__file__).resolve().parents[2])))
 MACHINE = "akwriter"
 MAIN_ROM_NAME = "akt_writer_v3.70_m27c801.bin"
 PIC_ROM_NAME = "writer_instructor_pic16c54c_u11.bin"

@@ -90,7 +90,32 @@ def sram_persist_file(state) -> Path:
     return directory / "sram_c0000.bin"
 
 
-def runtime_environment(state=None, control_file=None, frame_png_file=None) -> dict:
+def sram_override_marker(state) -> Path:
+    """Where the chosen experimental-SRAM path is remembered across app
+    relaunches (not just within one running session)."""
+    return Path(state).expanduser().absolute() / "nvram" / "sram_override_path.txt"
+
+
+def read_sram_override(state) -> Path | None:
+    marker = sram_override_marker(state)
+    if not marker.is_file():
+        return None
+    saved = Path(marker.read_text(encoding="utf-8").strip())
+    return saved if saved.is_file() else None
+
+
+def write_sram_override(state, path) -> None:
+    marker = sram_override_marker(state)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(str(Path(path).expanduser().absolute()), encoding="utf-8")
+
+
+def clear_sram_override(state) -> None:
+    sram_override_marker(state).unlink(missing_ok=True)
+
+
+def runtime_environment(state=None, control_file=None, frame_png_file=None,
+                        sram_image=None) -> dict:
     env = dict(os.environ)
     for key in list(env):
         if key.startswith("WRITER_TEST_") or key.startswith("WRITER_TRACE_"):
@@ -105,9 +130,17 @@ def runtime_environment(state=None, control_file=None, frame_png_file=None) -> d
     env.setdefault("WRITER_ROM_A19_XOR_A18", "1")
     if state is not None:
         sram_file = sram_persist_file(state)
+        if sram_image is not None:
+            # Experimental override (Archivo -> Cargar imagen de SRAM...):
+            # boot from this file instead of the persisted one, for this
+            # session only. The normal persisted file is left untouched as
+            # the load source, but WRITER_MEM_DUMP_FILE below still points
+            # at it (not at sram_image), so a crashed/garbage experiment
+            # never overwrites the known-good saved state on exit.
+            env["WRITER_SRAM_IMAGE"] = str(sram_image)
         # Load last session's SRAM if we have one; a first run / fresh state
         # has none yet, so it boots cold (Master Reset screen) as before.
-        if sram_file.is_file() and "WRITER_SRAM_IMAGE" not in env:
+        elif sram_file.is_file() and "WRITER_SRAM_IMAGE" not in env:
             env["WRITER_SRAM_IMAGE"] = str(sram_file)
         # Always arrange to save it back on exit (MACHINE_NOTIFY_EXIT),
         # overwriting the same file, so the next launch picks up where
@@ -179,7 +212,7 @@ def persistent_state_dir(state_root=None) -> Path:
 
 
 def persistent_run(control_file, frame_png_file, autoboot_script, state_root=None,
-                   headless=False, rompath=None, seconds=None):
+                   headless=False, rompath=None, seconds=None, sram_image=None):
     """Launch, with session-lock, the one interactive persistent instance the
     GTK frontend drives (NVRAM/config kept across relaunches, unlike
     temporary diagnostic runs). Returns the live subprocess.Popen."""
@@ -194,7 +227,7 @@ def persistent_run(control_file, frame_png_file, autoboot_script, state_root=Non
     if log.exists():
         archive = state / ("emulator-" + str(os.stat(log).st_mtime_ns) + ".log")
         log.rename(archive)
-    env = runtime_environment(state, control_file, frame_png_file)
+    env = runtime_environment(state, control_file, frame_png_file, sram_image=sram_image)
     command = emulator_command(state, rompath, headless, seconds, autoboot_script)
     if "-nothrottle" in command:
         # Matches AS2K/AS3K's own start_core() override (same fix already

@@ -73,7 +73,24 @@ def rom_status() -> dict:
     return out
 
 
-def runtime_environment(control_file=None, frame_png_file=None) -> dict:
+def sram_persist_file(state) -> Path:
+    """Where the SRAM (C0000-FFFFF, 256 KiB) persists between runs.
+
+    -nvram_directory is wired into emulator_command() but the akwriter
+    driver has no NVRAM_HANDLER, so MAME's generic mechanism is a no-op
+    here: it never actually saved or restored anything. Persistence has
+    to go through the driver's own opt-in hooks instead: WRITER_SRAM_IMAGE
+    loads this file into SRAM at machine_start(), and WRITER_MEM_DUMP_FILE
+    writes it back out on MACHINE_NOTIFY_EXIT (every exit, not just
+    diagnostic -seconds_to_run runs). Lives under the nvram/ subdir
+    emulator_command() already creates per state.
+    """
+    directory = Path(state).expanduser().absolute() / "nvram"
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory / "sram_c0000.bin"
+
+
+def runtime_environment(state=None, control_file=None, frame_png_file=None) -> dict:
     env = dict(os.environ)
     for key in list(env):
         if key.startswith("WRITER_TEST_") or key.startswith("WRITER_TRACE_"):
@@ -86,6 +103,18 @@ def runtime_environment(control_file=None, frame_png_file=None) -> dict:
     # necesitar ninguna imagen de SRAM precargada.
     env.setdefault("WRITER_REAL_MEMMAP", "1")
     env.setdefault("WRITER_ROM_A19_XOR_A18", "1")
+    if state is not None:
+        sram_file = sram_persist_file(state)
+        # Load last session's SRAM if we have one; a first run / fresh state
+        # has none yet, so it boots cold (Master Reset screen) as before.
+        if sram_file.is_file() and "WRITER_SRAM_IMAGE" not in env:
+            env["WRITER_SRAM_IMAGE"] = str(sram_file)
+        # Always arrange to save it back on exit (MACHINE_NOTIFY_EXIT),
+        # overwriting the same file, so the next launch picks up where
+        # this session left off.
+        env.setdefault("WRITER_MEM_DUMP_FILE", str(sram_file))
+        env.setdefault("WRITER_MEM_DUMP_BASE", "c0000")
+        env.setdefault("WRITER_MEM_DUMP_LEN", "40000")
     if control_file is not None:
         env["WRITER_UI_CONTROL_FILE"] = str(control_file)
     if frame_png_file is not None:
@@ -165,7 +194,7 @@ def persistent_run(control_file, frame_png_file, autoboot_script, state_root=Non
     if log.exists():
         archive = state / ("emulator-" + str(os.stat(log).st_mtime_ns) + ".log")
         log.rename(archive)
-    env = runtime_environment(control_file, frame_png_file)
+    env = runtime_environment(state, control_file, frame_png_file)
     command = emulator_command(state, rompath, headless, seconds, autoboot_script)
     if "-nothrottle" in command:
         # Matches AS2K/AS3K's own start_core() override (same fix already

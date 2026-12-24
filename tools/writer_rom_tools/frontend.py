@@ -121,6 +121,7 @@ class WriterWindow(Gtk.ApplicationWindow):
         self.connect("key-release-event", self._on_host_key_release)
 
         self.core: Optional[subprocess.Popen] = None
+        self.sram_override: Optional[Path] = None
         self.recording = False
         self.video_process: Optional[subprocess.Popen] = None
         self.video_tmp: Optional[Path] = None
@@ -160,12 +161,38 @@ class WriterWindow(Gtk.ApplicationWindow):
             # through our PNG mirror in this window (two separate windows
             # otherwise, one from us and one native from MAME).
             self.core = b.persistent_run(self.control_file, self.frame_png_file,
-                                         autoboot_script=autoboot, headless=True)
+                                         autoboot_script=autoboot, headless=True,
+                                         sram_image=self.sram_override)
         except b.FormatError as exc:
             self.status.set_text(f"No se pudo iniciar el núcleo: {exc}")
             return False
-        self.status.set_text(f"Núcleo MAME conectado (PID {self.core.pid})")
+        suffix = f" con SRAM experimental ({self.sram_override.name})" if self.sram_override else ""
+        self.status.set_text(f"Núcleo MAME conectado (PID {self.core.pid}){suffix}")
         return False
+
+    def _restart_core(self) -> None:
+        """Stop the running core (if any) and launch a fresh one picking up
+        self.sram_override. Needed because WRITER_SRAM_IMAGE is only read
+        once, at machine_start() -- a live 'RESET' control command does not
+        reload it, only a brand-new process does."""
+        if self.core is not None and self.core.poll() is None:
+            self._send_control("EXIT")
+            self.core.terminate()
+            try:
+                self.core.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.core.kill()
+                self.core.wait()
+        # persistent_run() takes an exclusive, non-blocking flock on
+        # session.lock to stop two cores running at once; that lock lives
+        # on this fd in our own process, so it must be released here or
+        # the new persistent_run() call below sees it as still held and
+        # refuses to start.
+        lock = getattr(self.core, "_writer_session_lock", None) if self.core else None
+        if lock is not None:
+            lock.close()
+        self.core = None
+        self._start_core()
 
     # ---- UI construction ------------------------------------------------
 
@@ -220,6 +247,9 @@ class WriterWindow(Gtk.ApplicationWindow):
         file_root.set_submenu(file_menu)
         bar.append(file_root)
         self._menu_item(file_menu, "Abrir ROM de arranque…", self._choose_boot_rom)
+        file_menu.append(Gtk.SeparatorMenuItem())
+        self._menu_item(file_menu, "Cargar imagen de SRAM (experimental)…", self._choose_sram_image)
+        self._menu_item(file_menu, "Volver a memoria normal", self._clear_sram_override)
         file_menu.append(Gtk.SeparatorMenuItem())
         self._menu_item(file_menu, "Captura de pantalla (PNG)…", self._save_screenshot)
         self.record_start_item = self._menu_item(file_menu, "Iniciar grabación (MP4)", self._start_recording)
@@ -387,6 +417,36 @@ class WriterWindow(Gtk.ApplicationWindow):
             return
         self.status.set_text(f"ROM de arranque instalada: {dest.name} (desde {path}); "
                              f"use Máquina → Reiniciar")
+
+    # ---- experimental SRAM image ---------------------------------------------
+
+    def _choose_sram_image(self, *_args) -> None:
+        dialog = Gtk.FileChooserDialog(title="Elegir imagen de SRAM (256 KiB, c0000)",
+                                       parent=self, action=Gtk.FileChooserAction.OPEN)
+        dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL,
+                          Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+        response = dialog.run()
+        path = dialog.get_filename() if response == Gtk.ResponseType.OK else None
+        dialog.destroy()
+        if not path:
+            return
+        path = Path(path)
+        size = path.stat().st_size
+        if size != 0x40000:
+            self._error("Imagen de SRAM inválida",
+                       f"{path.name} son {size} bytes; se esperaban 262144 (256 KiB, c0000-fffff).")
+            return
+        self.sram_override = path
+        self.status.set_text(f"Cargando {path.name} como SRAM experimental…")
+        self._restart_core()
+
+    def _clear_sram_override(self, *_args) -> None:
+        if self.sram_override is None:
+            self.status.set_text("Ya se está usando la memoria normal")
+            return
+        self.sram_override = None
+        self.status.set_text("Volviendo a la memoria persistida normal…")
+        self._restart_core()
 
     # ---- captures -------------------------------------------------------------
 

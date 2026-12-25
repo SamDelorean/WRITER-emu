@@ -15,6 +15,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(os.environ.get("WRITER_EMU_ROOT", str(Path(__file__).resolve().parents[2])))
@@ -159,7 +160,8 @@ def emulator_command(state, rompath=None, headless=False, seconds=None,
                      autoboot_script=None):
     state = Path(state).expanduser().absolute()
     state.mkdir(parents=True, exist_ok=True)
-    command = [str(ROOT / "writer"), MACHINE,
+    core_name = "writer.exe" if sys.platform == "win32" else "writer"
+    command = [str(ROOT / core_name), MACHINE,
                "-rompath", str(rompath or default_rompath()),
                "-skip_gameinfo", "-noreadconfig", "-noconfirm_quit", "-noautosave"]
     for flag, subdir in (("-cfg_directory", "cfg"), ("-nvram_directory", "nvram"),
@@ -174,7 +176,7 @@ def emulator_command(state, rompath=None, headless=False, seconds=None,
         command += ["-autoboot_delay", "2", "-autoboot_script", str(Path(autoboot_script).resolve())]
     if seconds is not None:
         if seconds <= 0:
-            raise FormatError("Duración inválida")
+            raise FormatError("Invalid duration")
         command += ["-seconds_to_run", str(seconds)]
     return command
 
@@ -218,11 +220,18 @@ def persistent_run(control_file, frame_png_file, autoboot_script, state_root=Non
     temporary diagnostic runs). Returns the live subprocess.Popen."""
     state = persistent_state_dir(state_root)
     lock = (state / "session.lock").open("a")
-    import fcntl
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError as exc:
-        raise FormatError("Ya hay una sesión de Writer abierta") from exc
+    if sys.platform == "win32":
+        import msvcrt
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            raise FormatError("A Writer session is already open") from exc
+    else:
+        import fcntl
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise FormatError("A Writer session is already open") from exc
     log = state / "emulator.log"
     if log.exists():
         archive = state / ("emulator-" + str(os.stat(log).st_mtime_ns) + ".log")

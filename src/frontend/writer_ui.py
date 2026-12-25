@@ -17,18 +17,20 @@ positions with no PC equivalent (F1-F8, Enter, Premium Apps, Exit) are
 CELL_VIRTUAL and appear as press-and-hold buttons, matching AS2K's
 _virtual_keys() pattern for non-PC keys. Dozens of other matrix positions
 are left out of both tables and out of the UI: writer.cpp itself marks them
-"sin tecla asignada" / "sin leyenda fisica" (unconfirmed), so exposing them
-would be guessing, not documented behavior.
+as having no assigned key / no physical legend (unconfirmed), so exposing
+them would be guessing, not documented behavior.
 
 Scope of this version: window, LCD display from the PNG mirror, the menu
-bar (Archivo/Máquina/Ver/Configuración/Ayuda), PNG screenshot capture, MP4
+bar (File/Machine/View/Settings/Help), PNG screenshot capture, MP4
 recording, the full keyboard mapping above, and the "unblock stuck boot"
 chord (ESC+Z) with its manual password (A C E 1 3 5 Enter).
 """
 from __future__ import annotations
 
+import getpass
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Optional
@@ -66,7 +68,7 @@ CELL_PC = {
 }
 # Writer-only keys with a confirmed meaning but no PC equivalent -> on-screen
 # buttons (AS2K's _virtual_keys() pattern). writer.cpp's own comments mark
-# dozens of other positions "sin tecla asignada"/"sin leyenda fisica"
+# dozens of other positions as having no assigned key / no physical legend
 # (unconfirmed); those are deliberately left out, not guessed at.
 CELL_VIRTUAL = {
     "F1": ("ROW4", 5), "F2": ("ROW4", 10), "F3": ("ROW5", 10), "F4": ("ROW6", 10),
@@ -93,14 +95,15 @@ HOST_KEYVAL_TO_CELL = {
     "Return": "ENTER", "KP_Enter": "ENTER",
 }
 
-PASSWORD_HINT = "Arranque destrabado: escriba manualmente A C E 1 3 5 + Enter"
+PASSWORD_HINT = "Unblocked boot: type A C E 1 3 5 + Enter manually"
 
 
 def xdg_runtime_dir() -> Path:
     value = os.environ.get("XDG_RUNTIME_DIR")
     if value:
         return Path(value) / "writer"
-    return Path(tempfile.gettempdir()) / f"writer-{os.getuid()}"
+    user = str(os.getuid()) if hasattr(os, "getuid") else getpass.getuser()
+    return Path(tempfile.gettempdir()) / f"writer-{user}"
 
 
 class WriterWindow(Gtk.ApplicationWindow):
@@ -150,14 +153,14 @@ class WriterWindow(Gtk.ApplicationWindow):
         never shows anything (nothing is ever running underneath it)."""
         status = b.rom_status()
         if not status[b.MAIN_ROM_NAME]["present"]:
-            self.status.set_text("Falta la ROM principal; use Archivo \u2192 Abrir ROM de arranque\u2026")
+            self.status.set_text("Missing main ROM; use File \u2192 Open boot ROM\u2026")
             return False
         if not status[b.PIC_ROM_NAME]["present"]:
-            self.status.set_text(f"Falta {b.PIC_ROM_NAME} en {b.rom_dir()}; cópiela ahí manualmente")
+            self.status.set_text(f"Missing {b.PIC_ROM_NAME} in {b.rom_dir()}; copy it there manually")
             return False
         autoboot = b.ROOT / "ui_bridge_writer.lua"
         if not autoboot.is_file():
-            self.status.set_text(f"No se encontró {autoboot}")
+            self.status.set_text(f"Could not find {autoboot}")
             return False
         try:
             # headless=True: no own MAME video window. The LCD is shown only
@@ -167,10 +170,10 @@ class WriterWindow(Gtk.ApplicationWindow):
                                          autoboot_script=autoboot, headless=True,
                                          sram_image=self.sram_override)
         except b.FormatError as exc:
-            self.status.set_text(f"No se pudo iniciar el núcleo: {exc}")
+            self.status.set_text(f"Could not start the core: {exc}")
             return False
-        suffix = f" con SRAM experimental ({self.sram_override.name})" if self.sram_override else ""
-        self.status.set_text(f"Núcleo MAME conectado (PID {self.core.pid}){suffix}")
+        suffix = f" with experimental SRAM ({self.sram_override.name})" if self.sram_override else ""
+        self.status.set_text(f"MAME core connected (PID {self.core.pid}){suffix}")
         return False
 
     def _restart_core(self) -> None:
@@ -186,7 +189,7 @@ class WriterWindow(Gtk.ApplicationWindow):
             except subprocess.TimeoutExpired:
                 self.core.kill()
                 self.core.wait()
-        # persistent_run() takes an exclusive, non-blocking flock on
+        # persistent_run() takes an exclusive, non-blocking lock on
         # session.lock to stop two cores running at once; that lock lives
         # on this fd in our own process, so it must be released here or
         # the new persistent_run() call below sees it as still held and
@@ -233,7 +236,7 @@ class WriterWindow(Gtk.ApplicationWindow):
             keys.pack_start(button, False, False, 0)
         root.pack_start(keys, False, False, 0)
 
-        self.status = Gtk.Label(label="Frontend listo; núcleo aún no conectado")
+        self.status = Gtk.Label(label="Frontend ready; core not connected yet")
         self.status.set_xalign(0.0)
         self.status.set_margin_start(10)
         self.status.set_margin_end(10)
@@ -246,32 +249,32 @@ class WriterWindow(Gtk.ApplicationWindow):
         bar = Gtk.MenuBar()
 
         file_menu = Gtk.Menu()
-        file_root = Gtk.MenuItem(label="Archivo")
+        file_root = Gtk.MenuItem(label="File")
         file_root.set_submenu(file_menu)
         bar.append(file_root)
-        self._menu_item(file_menu, "Abrir ROM de arranque…", self._choose_boot_rom)
+        self._menu_item(file_menu, "Open boot ROM…", self._choose_boot_rom)
         file_menu.append(Gtk.SeparatorMenuItem())
-        self._menu_item(file_menu, "Cargar imagen de SRAM (experimental)…", self._choose_sram_image)
-        self._menu_item(file_menu, "Volver a memoria normal", self._clear_sram_override)
+        self._menu_item(file_menu, "Load SRAM image (experimental)…", self._choose_sram_image)
+        self._menu_item(file_menu, "Back to normal memory", self._clear_sram_override)
         file_menu.append(Gtk.SeparatorMenuItem())
-        self._menu_item(file_menu, "Captura de pantalla (PNG)…", self._save_screenshot)
-        self.record_start_item = self._menu_item(file_menu, "Iniciar grabación (MP4)", self._start_recording)
-        self.record_stop_item = self._menu_item(file_menu, "Detener y guardar…", self._stop_recording)
+        self._menu_item(file_menu, "Screenshot (PNG)…", self._save_screenshot)
+        self.record_start_item = self._menu_item(file_menu, "Start recording (MP4)", self._start_recording)
+        self.record_stop_item = self._menu_item(file_menu, "Stop and save…", self._stop_recording)
         self.record_stop_item.set_sensitive(False)
         file_menu.append(Gtk.SeparatorMenuItem())
-        self._menu_item(file_menu, "Salir", lambda *_: self.close())
+        self._menu_item(file_menu, "Exit", lambda *_: self.close())
 
         machine_menu = Gtk.Menu()
-        machine_root = Gtk.MenuItem(label="Máquina")
+        machine_root = Gtk.MenuItem(label="Machine")
         machine_root.set_submenu(machine_menu)
         bar.append(machine_root)
-        self._menu_item(machine_menu, "Reiniciar", self._reset_machine)
-        self._menu_item(machine_menu, "Destrabar arranque (ESC+Z)", self._master_reset_chord)
-        # No hay impresora serial, IR ni PC-send modelados en writer.cpp:
-        # a propósito, este menú no incluye esas entradas (a diferencia de AS3K).
+        self._menu_item(machine_menu, "Reset", self._reset_machine)
+        self._menu_item(machine_menu, "Unblock boot (ESC+Z)", self._master_reset_chord)
+        # No serial printer, IR or PC-send modeled in writer.cpp: this menu
+        # deliberately does not include those entries (unlike AS3K's).
 
         view_menu = Gtk.Menu()
-        view_root = Gtk.MenuItem(label="Ver")
+        view_root = Gtk.MenuItem(label="View")
         view_root.set_submenu(view_menu)
         bar.append(view_root)
         scale_group = None
@@ -283,23 +286,23 @@ class WriterWindow(Gtk.ApplicationWindow):
                 item.set_active(True)
             view_menu.append(item)
         view_menu.append(Gtk.SeparatorMenuItem())
-        full = Gtk.CheckMenuItem(label="Pantalla completa")
+        full = Gtk.CheckMenuItem(label="Full screen")
         full.connect("toggled", self._toggle_fullscreen)
         view_menu.append(full)
 
         config_menu = Gtk.Menu()
-        config_root = Gtk.MenuItem(label="Configuración")
+        config_root = Gtk.MenuItem(label="Settings")
         config_root.set_submenu(config_menu)
         bar.append(config_root)
-        self._menu_item(config_menu, "Mostrar rutas de trabajo", self._show_paths)
+        self._menu_item(config_menu, "Show working paths", self._show_paths)
 
         help_menu = Gtk.Menu()
-        help_root = Gtk.MenuItem(label="Ayuda")
+        help_root = Gtk.MenuItem(label="Help")
         help_root.set_submenu(help_menu)
         bar.append(help_root)
-        self._menu_item(help_menu, "Atajos de teclado…", self._show_shortcuts)
+        self._menu_item(help_menu, "Keyboard shortcuts…", self._show_shortcuts)
         help_menu.append(Gtk.SeparatorMenuItem())
-        self._menu_item(help_menu, "Acerca de Writer Emulator", self._show_about)
+        self._menu_item(help_menu, "About Writer Emulator", self._show_about)
         return bar
 
     @staticmethod
@@ -341,7 +344,7 @@ class WriterWindow(Gtk.ApplicationWindow):
     def _set_scale(self, scale: float) -> None:
         self.ui_scale = scale
         if not hasattr(self, "lcd_area"):
-            # The Ver menu's radio items fire "toggled" (and set_active(True)
+            # The View menu's radio items fire "toggled" (and set_active(True)
             # on the default one) while _build_menu_bar() runs, which is
             # before the LCD DrawingArea exists in _build_ui(). The explicit
             # self._set_scale(2.0) call at the end of _build_ui() applies the
@@ -366,7 +369,7 @@ class WriterWindow(Gtk.ApplicationWindow):
                 stream.write(command + "\n")
             return True
         except OSError as exc:
-            self.status.set_text(f"No se pudo enviar al backend: {exc}")
+            self.status.set_text(f"Could not send to the backend: {exc}")
             return False
 
     def _send_cell(self, label: str, down: bool) -> None:
@@ -395,7 +398,7 @@ class WriterWindow(Gtk.ApplicationWindow):
 
     def _reset_machine(self, *_args) -> None:
         self._send_control("RESET")
-        self.status.set_text("Reinicio enviado")
+        self.status.set_text("Reset sent")
 
     def _master_reset_chord(self, *_args) -> None:
         self._send_control("MASTER_RESET_ACE135")
@@ -404,7 +407,7 @@ class WriterWindow(Gtk.ApplicationWindow):
     # ---- ROM selection ------------------------------------------------------
 
     def _choose_boot_rom(self, *_args) -> None:
-        dialog = Gtk.FileChooserDialog(title="Elegir ROM de arranque", parent=self,
+        dialog = Gtk.FileChooserDialog(title="Choose boot ROM", parent=self,
                                        action=Gtk.FileChooserAction.OPEN)
         dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL,
                           Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
@@ -416,15 +419,15 @@ class WriterWindow(Gtk.ApplicationWindow):
         try:
             dest = b.install_main_rom(path)
         except b.FormatError as exc:
-            self._error("No se pudo instalar la ROM", str(exc))
+            self._error("Could not install the ROM", str(exc))
             return
-        self.status.set_text(f"ROM de arranque instalada: {dest.name} (desde {path}); "
-                             f"use Máquina → Reiniciar")
+        self.status.set_text(f"Boot ROM installed: {dest.name} (from {path}); "
+                             f"use Machine → Reset")
 
     # ---- experimental SRAM image ---------------------------------------------
 
     def _choose_sram_image(self, *_args) -> None:
-        dialog = Gtk.FileChooserDialog(title="Elegir imagen de SRAM (256 KiB, c0000)",
+        dialog = Gtk.FileChooserDialog(title="Choose SRAM image (256 KiB, c0000)",
                                        parent=self, action=Gtk.FileChooserAction.OPEN)
         dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL,
                           Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
@@ -436,21 +439,21 @@ class WriterWindow(Gtk.ApplicationWindow):
         path = Path(path)
         size = path.stat().st_size
         if size != 0x40000:
-            self._error("Imagen de SRAM inválida",
-                       f"{path.name} son {size} bytes; se esperaban 262144 (256 KiB, c0000-fffff).")
+            self._error("Invalid SRAM image",
+                       f"{path.name} is {size} bytes; expected 262144 (256 KiB, c0000-fffff).")
             return
         self.sram_override = path
         b.write_sram_override(b.persistent_state_dir(), path)
-        self.status.set_text(f"Cargando {path.name} como SRAM experimental…")
+        self.status.set_text(f"Loading {path.name} as experimental SRAM…")
         self._restart_core()
 
     def _clear_sram_override(self, *_args) -> None:
         if self.sram_override is None:
-            self.status.set_text("Ya se está usando la memoria normal")
+            self.status.set_text("Already using normal memory")
             return
         self.sram_override = None
         b.clear_sram_override(b.persistent_state_dir())
-        self.status.set_text("Volviendo a la memoria persistida normal…")
+        self.status.set_text("Reverting to normal persisted memory…")
         self._restart_core()
 
     # ---- captures -------------------------------------------------------------
@@ -484,15 +487,15 @@ class WriterWindow(Gtk.ApplicationWindow):
         return path
 
     def _save_screenshot(self, *_args) -> None:
-        path = self._save_dialog("Guardar captura", "writer-captura.png")
+        path = self._save_dialog("Save screenshot", "writer-screenshot.png")
         if path is None:
             return
         try:
             self.lcd_pixbuf.savev(str(path), "png", [], [])
         except GLib.Error as exc:
-            self._error("No se pudo guardar la captura", str(exc))
+            self._error("Could not save the screenshot", str(exc))
             return
-        self.status.set_text(f"Captura guardada: {path}")
+        self.status.set_text(f"Screenshot saved: {path}")
 
     def _start_recording(self, *_args) -> None:
         if self.recording:
@@ -505,7 +508,7 @@ class WriterWindow(Gtk.ApplicationWindow):
         self.record_start_item.set_sensitive(False)
         self.record_stop_item.set_sensitive(True)
         self.video_timer = GLib.timeout_add(int(1000 / VIDEO_FPS), self._write_video_frame)
-        self.status.set_text("Grabación iniciada")
+        self.status.set_text("Recording started")
 
     def _write_video_frame(self) -> bool:
         if not self.recording:
@@ -522,10 +525,10 @@ class WriterWindow(Gtk.ApplicationWindow):
         self.record_start_item.set_sensitive(True)
         self.record_stop_item.set_sensitive(False)
         self.video_raw.close()
-        path = self._save_dialog("Guardar video", "writer-video.mp4")
+        path = self._save_dialog("Save video", "writer-video.mp4")
         if path is None:
             self.video_tmp.unlink(missing_ok=True)
-            self.status.set_text("Grabación descartada")
+            self.status.set_text("Recording discarded")
             return
         try:
             subprocess.run(["ffmpeg", "-y", "-f", "rawvideo", "-pixel_format", "rgb24",
@@ -533,28 +536,28 @@ class WriterWindow(Gtk.ApplicationWindow):
                            "-i", str(self.video_tmp), "-vf", "scale=iw*4:ih*4:flags=neighbor",
                            str(path)], check=True, capture_output=True)
         except (subprocess.CalledProcessError, FileNotFoundError) as exc:
-            self._error("No se pudo codificar el video", str(exc))
+            self._error("Could not encode the video", str(exc))
             self.video_tmp.unlink(missing_ok=True)
             return
         self.video_tmp.unlink(missing_ok=True)
-        self.status.set_text(f"Video guardado: {path}")
+        self.status.set_text(f"Video saved: {path}")
 
     # ---- misc ---------------------------------------------------------------
 
     def _show_paths(self, *_args) -> None:
-        self._info("Rutas de trabajo",
+        self._info("Working paths",
                    f"Control:\n{self.control_file}\n\nLCD (PNG):\n{self.frame_png_file}\n\n"
                    f"ROMs:\n{b.rom_dir()}")
 
     def _show_shortcuts(self, *_args) -> None:
-        self._info("Atajos de teclado",
-                   "ESC, Z, A, C, E, 1, 3, 5, Enter: botones/teclas mapeados al chord de "
-                   "arranque y a la contraseña manual. El resto del teclado matricial "
-                   "completo aún no está mapeado en esta versión.")
+        self._info("Keyboard shortcuts",
+                   "ESC, Z, A, C, E, 1, 3, 5, Enter: buttons/keys mapped to the boot "
+                   "chord and the manual password. The rest of the full matrix "
+                   "keyboard is not yet mapped in this version.")
 
     def _show_about(self, *_args) -> None:
-        self._info("Writer Emulator", "Frontend GTK para el driver MAME akwriter, "
-                   "basado en el esquema de AS2K/AS3K (menús, capturas, grabación).")
+        self._info("Writer Emulator", "GTK frontend for the MAME akwriter driver, "
+                   "based on the AS2K/AS3K scheme (menus, captures, recording).")
 
     def _info(self, title: str, detail: str) -> None:
         dialog = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
@@ -600,5 +603,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import sys
     sys.exit(main())

@@ -57,7 +57,7 @@ def install_main_rom(chosen_path) -> Path:
     ROM builds, per the user's own design decision for this installation."""
     src = Path(chosen_path).expanduser().resolve()
     if not src.is_file():
-        raise FormatError(f"No es un archivo: {src}")
+        raise FormatError(f"Not a file: {src}")
     dest = rom_dir() / MAIN_ROM_NAME
     shutil.copyfile(src, dest)
     return dest
@@ -121,18 +121,18 @@ def runtime_environment(state=None, control_file=None, frame_png_file=None,
     for key in list(env):
         if key.startswith("WRITER_TEST_") or key.startswith("WRITER_TRACE_"):
             env.pop(key)
-    # Measured hardware memory map (multimetro, U21/74139) + ROM A19 XOR A18.
-    # Sin esto el firmware no encuentra la app SHELL en la SRAM fria y muestra
-    # "Missing Application BIOS, 0x203B" tras un Master Reset. Confirmado en
-    # Vontar 2026-12-01 (ver docs/BLOCKER_MISSING_APPLICATION_BIOS_STATE_20261201.md,
-    # commit 477079a): con estas dos variables el SHELL se arma solo, sin
-    # necesitar ninguna imagen de SRAM precargada.
+    # Measured hardware memory map (multimeter, U21/74139) + ROM A19 XOR A18.
+    # Without this the firmware never finds the SHELL app in cold SRAM and
+    # shows "Missing Application BIOS, 0x203B" after a Master Reset. Confirmed
+    # on Vontar 2026-12-01 (see docs/hardware-map.md, commit 477079a): with
+    # these two variables set, the firmware builds SHELL itself, no preloaded
+    # SRAM image needed.
     env.setdefault("WRITER_REAL_MEMMAP", "1")
     env.setdefault("WRITER_ROM_A19_XOR_A18", "1")
     if state is not None:
         sram_file = sram_persist_file(state)
         if sram_image is not None:
-            # Experimental override (Archivo -> Cargar imagen de SRAM...):
+            # Experimental override (File -> Load SRAM image...):
             # boot from this file instead of the persisted one, for this
             # session only. The normal persisted file is left untouched as
             # the load source, but WRITER_MEM_DUMP_FILE below still points

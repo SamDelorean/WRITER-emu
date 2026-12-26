@@ -556,8 +556,21 @@ class WriterWindow(Gtk.ApplicationWindow):
                    "keyboard is not yet mapped in this version.")
 
     def _show_about(self, *_args) -> None:
-        self._info("Writer Emulator", "GTK frontend for the MAME akwriter driver, "
-                   "based on the AS2K/AS3K scheme (menus, captures, recording).")
+        dialog = Gtk.AboutDialog(transient_for=self, modal=True)
+        dialog.set_program_name("Writer")
+        dialog.set_version("1.0")
+        dialog.set_comments("An emulator of the AKT Inc. \"The Writer / Writer Instructor\", built on MAME "
+                            "with a GTK window and menus.\n"
+                            "ROMs and firmware are not included and must be supplied by the user.\n"
+                            "AKT Inc. and \"Writer Instructor\" are trademarks of their owner. This project "
+                            "is not affiliated with or endorsed by them.")
+        dialog.set_copyright("Copyright (C) 2026 Samuel Corona")
+        dialog.set_license_type(Gtk.License.GPL_2_0)
+        dialog.set_website("https://samuelcorona.ing")
+        dialog.set_website_label("samuelcorona.ing")
+        dialog.set_authors(["Samuel Corona"])
+        dialog.run()
+        dialog.destroy()
 
     def _info(self, title: str, detail: str) -> None:
         dialog = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
